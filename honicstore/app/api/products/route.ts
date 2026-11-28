@@ -1,3 +1,4 @@
+import { isNewProduct } from '@/lib/product-new'
 import { NextRequest, NextResponse } from 'next/server'
 import { clientIp } from '@/lib/client-ip'
 import { getCachedData, setCachedData, CACHE_TTL, generateCacheKey } from '@/lib/database-optimization'
@@ -358,7 +359,7 @@ export async function GET(request: NextRequest) {
       queryBuilder = queryBuilder.select(`
         id, name, price, original_price, image, category, brand, 
         rating, reviews, in_stock, stock_quantity, free_delivery, same_day_delivery, import_china,
-        is_new, updated_at, variant_config, sold_count, supplier_verified, product_variants (*)
+        is_new, created_at, updated_at, variant_config, sold_count, supplier_verified, product_variants (*)
       `)
     } else if (enriched) {
       // Enriched data for list views - includes most fields needed for product cards
@@ -765,7 +766,7 @@ export async function GET(request: NextRequest) {
         // Use a broader search to get candidates for fuzzy matching
         const fuzzyQuery = publicClient
           .from('products')
-          .select('id, name, description, category, brand, price, image, rating, reviews, in_stock, stock_quantity, free_delivery, same_day_delivery, import_china, is_new, updated_at, variant_config, sold_count, supplier_verified, model, sku, specifications, product_variants (*)')
+          .select('id, name, description, category, brand, price, image, rating, reviews, in_stock, stock_quantity, free_delivery, same_day_delivery, import_china, is_new, created_at, updated_at, variant_config, sold_count, supplier_verified, model, sku, specifications, product_variants (*)')
           .eq('is_hidden', false)
           .limit(2000) // Increased limit for better fuzzy matching coverage
         
@@ -1020,7 +1021,7 @@ export async function GET(request: NextRequest) {
           // This ensures we find products even if the search term appears in description or specs
           const fallbackQuery = publicClient
             .from('products')
-            .select('id, name, description, category, brand, price, image, rating, reviews, in_stock, stock_quantity, free_delivery, same_day_delivery, import_china, is_new, updated_at, variant_config, sold_count, supplier_verified, model, sku, specifications, product_variants (*)')
+            .select('id, name, description, category, brand, price, image, rating, reviews, in_stock, stock_quantity, free_delivery, same_day_delivery, import_china, is_new, created_at, updated_at, variant_config, sold_count, supplier_verified, model, sku, specifications, product_variants (*)')
             .eq('is_hidden', false)
             .or(`name.ilike.%${escapedQuery}%,description.ilike.%${escapedQuery}%,brand.ilike.%${escapedQuery}%,category.ilike.%${escapedQuery}%,model.ilike.%${escapedQuery}%,sku.ilike.%${escapedQuery}%`)
             .limit(limitNum || 200) // Increased limit to check more products
@@ -1473,7 +1474,7 @@ export async function GET(request: NextRequest) {
         free_delivery: product.free_delivery, // Keep raw field for badge calculation
         same_day_delivery: product.same_day_delivery, // Keep raw field for badge calculation
         importChina: !!(product as any).import_china,
-        is_new: product.is_new, // For "New" badge calculation
+        is_new: isNewProduct((product as { created_at?: string | null }).created_at), // added in the last 14 days (lib/product-new.ts)
         is_featured: product.is_featured || false, // For "Featured" badge (may not exist if migration hasn't run)
         updated_at: product.updated_at, // For "New" badge calculation
         // Use real database sold_count (fallback to 0 if null/undefined)

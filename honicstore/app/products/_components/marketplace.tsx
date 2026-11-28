@@ -27,11 +27,12 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import {
   ArrowRight, BadgeCheck, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
   ClipboardList, FileText, Home, LayoutGrid, Loader2, Menu, MessageCircle, Minus, Plus,
-  ScanSearch, Search, ShieldCheck, ShoppingBag, ShoppingCart, Sparkles, Star, Truck, User, X, Zap, Plane } from 'lucide-react'
+  ScanSearch, Search, ShieldCheck, ShoppingBag, ShoppingCart, Sparkles, Star, Truck, User, X, Zap, Plane, Heart } from 'lucide-react'
 import { optimizedImg } from '@/lib/image-optimize'
 import { freeDeliveryThreshold } from '@/lib/shipping-pricing'
 import { useCurrency } from '@/contexts/currency-context'
 import { useCart } from '@/hooks/use-cart'
+import { useWishlist } from '@/hooks/use-wishlist'
 import { useToast } from '@/hooks/use-toast'
 import { usePublicCompanyContext } from '@/contexts/public-company-context'
 import { checkProductStock } from '@/utils/stock-validation'
@@ -83,7 +84,7 @@ type Product = {
 type SearchMode = 'ai' | 'products'
 type FormatPrice = (n: number) => string
 type AddToCart = (p: Product) => Promise<boolean>
-type CartQty = { of: (p: Product) => number; set: (p: Product, qty: number) => void }
+type CartQty = { of: (p: Product) => number; set: (p: Product, qty: number) => void; saved: (p: Product) => boolean; toggleSave: (p: Product) => void }
 
 const PAGE_SIZE = 24
 
@@ -235,6 +236,7 @@ function Marketplace() {
   const isResults = !!(urlQ || urlCat || urlSeller || urlSort !== 'relevance')
   const { formatPrice } = useCurrency()
   const { cartTotalItems, addItem, getItemQuantity, updateItemQuantity, removeItem } = useCart()
+  const wishlist = useWishlist()
   const { toast } = useToast()
   const { companyName } = usePublicCompanyContext()
   const brand = companyName || 'Honic'
@@ -512,6 +514,12 @@ function Marketplace() {
         qty = stock
       }
       updateItemQuantity(p.id, qty, vid)
+    },
+    saved: (p) => wishlist.has(Number(p.id)),
+    toggleSave: (p) => {
+      const id = Number(p.id)
+      if (wishlist.has(id)) { void wishlist.remove(id); toast({ title: 'Removed from saved items', description: p.name }) }
+      else { void wishlist.add(id); toast({ title: 'Saved', description: 'Find it under Account → Saved items.' }) }
     },
   }
 
@@ -1138,18 +1146,20 @@ function CategoryFilter({ products, active, onChange }: { products: Product[]; a
 function ProductGrid({ products, formatPrice, onOpen, onAdd, cart }: { products: Product[]; formatPrice: FormatPrice; onOpen: (p: Product) => void; onAdd: AddToCart; cart: CartQty }) {
   return (
     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-      {products.map(p => <ProductCard key={p.id} p={p} formatPrice={formatPrice} onOpen={onOpen} onAdd={onAdd} qty={cart.of(p)} onQty={cart.set} />)}
+      {products.map(p => <ProductCard key={p.id} p={p} formatPrice={formatPrice} onOpen={onOpen} onAdd={onAdd} qty={cart.of(p)} onQty={cart.set} saved={cart.saved(p)} onSave={cart.toggleSave} />)}
     </div>
   )
 }
 
-function ProductCard({ p, formatPrice, onOpen, onAdd, qty, onQty }: {
+function ProductCard({ p, formatPrice, onOpen, onAdd, qty, onQty, saved, onSave }: {
   p: Product
   formatPrice: FormatPrice
   onOpen: (p: Product) => void
   onAdd: AddToCart
   qty: number
   onQty: (p: Product, qty: number) => void
+  saved: boolean
+  onSave: (p: Product) => void
 }) {
   const [adding, setAdding] = useState(false)
   const [hovered, setHovered] = useState(false)
@@ -1165,6 +1175,9 @@ function ProductCard({ p, formatPrice, onOpen, onAdd, qty, onQty }: {
   const stock = stockOf(p)
   const lowStock = stock > 0 && stock <= 5
   const hoverImg = hoverImageOf(p)
+  const optionNames = multi ? (p.variants || []).map((v) => String(v.variant_name || '').trim()).filter(Boolean) : []
+  const optionPreview = optionNames.length >= 2 ? `${optionNames.slice(0, 3).map((n) => (n.length > 10 ? `${n.slice(0, 9)}…` : n)).join(' · ')}${optionNames.length > 3 ? ` +${optionNames.length - 3}` : ''}` : ''
+  const inStock = !china && !multi && stock > 5
   const min = MIN_QTY
 
   // At most two corner badges, in a fixed order, so cards stay clean (From China always shows)
@@ -1203,6 +1216,15 @@ function ProductCard({ p, formatPrice, onOpen, onAdd, qty, onQty }: {
           <CardImg src={hoverImg} alt="" className="bg-white opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
         )}
         {badges.length > 0 && <div className="absolute left-2 top-2 flex flex-col items-start gap-1">{badges}</div>}
+        <button
+          type="button"
+          onClick={(e) => { stop(e); onSave(p) }}
+          aria-pressed={saved}
+          aria-label={saved ? 'Remove from saved items' : 'Save for later'}
+          className="absolute right-1.5 top-1.5 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-neutral-600 shadow-sm ring-1 ring-neutral-200/70 backdrop-blur transition hover:text-rose-600 active:scale-95"
+        >
+          <Heart className={`h-[18px] w-[18px] ${saved ? 'fill-rose-500 text-rose-500' : ''}`} />
+        </button>
       </div>
 
       <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
@@ -1221,10 +1243,11 @@ function ProductCard({ p, formatPrice, onOpen, onAdd, qty, onQty }: {
             {(p.rating ?? 0) > 0 && (
               <span className="flex items-center gap-0.5"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{Number(p.rating).toFixed(1)}</span>
             )}
-            {multi && <span className="font-medium text-neutral-700">{optionCount} options</span>}
+            {multi && <span className="max-w-full truncate font-medium text-neutral-700" title={optionNames.join(', ')}>{optionPreview || `${optionCount} options`}</span>}
             {lowStock && !multi
               ? <span className="font-semibold text-amber-600">Only {stock} left</span>
-              : (p.sold_count ?? 0) > 0 && <span>{p.sold_count} sold</span>}
+              : (p.sold_count ?? 0) > 0 ? <span>{p.sold_count} sold</span>
+                : inStock && !sameDay && !freeDelivery && <span className="flex items-center gap-0.5 font-medium text-emerald-700"><Check className="h-3 w-3" />In stock</span>}
             {sameDay
               ? <span className="flex items-center gap-0.5 font-medium text-orange-600"><Zap className="h-3 w-3" />Same day</span>
               : freeDelivery && <span className="flex items-center gap-0.5 font-medium text-emerald-700"><Truck className="h-3 w-3" />Free delivery</span>}

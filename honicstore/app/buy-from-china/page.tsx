@@ -1,3 +1,4 @@
+import { isNewProduct } from '@/lib/product-new'
 import type { Metadata } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import { SiteHeader } from '@/components/site-header'
@@ -25,14 +26,16 @@ async function loadItems(): Promise<ChinaItem[]> {
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } })
   const { data, error } = await db
     .from('products')
-    .select('id, name, slug, price, original_price, image, category, brand, rating, reviews, sold_count, created_at, product_variants (price)')
+    .select('id, name, slug, price, original_price, image, category, brand, rating, reviews, sold_count, created_at, product_variants (price, variant_name)')
     .eq('import_china', true)
     .or('is_hidden.is.null,is_hidden.eq.false')
     .order('sold_count', { ascending: false, nullsFirst: false })
     .limit(300)
   if (error) throw new Error('Could not load import items')
   return (data || []).map((p) => {
-    const optionPrices = ((p.product_variants as { price: number | null }[] | null) || []).map((v) => Number(v.price)).filter((n) => n > 0)
+    const variants = (p.product_variants as { price: number | null; variant_name: string | null }[] | null) || []
+    const optionPrices = variants.map((v) => Number(v.price)).filter((n) => n > 0)
+    const optionNames = variants.map((v) => String(v.variant_name || '').trim()).filter(Boolean)
     const options = optionPrices.length
     return {
     id: Number(p.id), name: String(p.name || ''), slug: p.slug || null, price: Number(p.price) || 0,
@@ -41,6 +44,7 @@ async function loadItems(): Promise<ChinaItem[]> {
     category: String(p.category || '').trim() || 'Other', brand: p.brand || null,
     rating: Number(p.rating) || 0, reviews: Number(p.reviews) || 0, sold: Number(p.sold_count) || 0, createdAt: String(p.created_at || ''),
     options, fromPrice: options > 1 ? Math.min(...optionPrices) : options === 1 ? optionPrices[0] : Number(p.price) || 0,
+    optionNames: options > 1 ? optionNames.slice(0, 4) : [], isNew: isNewProduct(p.created_at),
   }
   })
 }

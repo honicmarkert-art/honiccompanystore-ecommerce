@@ -7,14 +7,17 @@
  */
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Search, Star, X } from 'lucide-react'
+import { Heart, Plane, Search, Star, X } from 'lucide-react'
 import { optimizedImg } from '@/lib/image-optimize'
+import { useWishlist } from '@/hooks/use-wishlist'
 
 export type ChinaItem = {
   id: number; name: string; slug: string | null; price: number; originalPrice: number | null; image: string | null
   category: string; brand: string | null; rating: number; reviews: number; sold: number; createdAt: string
   /** number of options (sizes, models...) and the lowest price among them */
   options: number; fromPrice: number
+  /** first option names for the card (e.g. 1 pc · 5 pcs) and the date-based New flag (lib/product-new.ts) */
+  optionNames?: string[]; isNew?: boolean
 }
 const tsh = (n: number) => `TSh ${Math.round(n).toLocaleString('en-US')}`
 type Sort = 'popular' | 'newest' | 'price_asc' | 'price_desc'
@@ -26,6 +29,8 @@ export function ChinaCatalogue({ items, days, askLink }: { items: ChinaItem[]; d
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
   const [sort, setSort] = useState<Sort>('popular')
+  const wishlist = useWishlist() // once for the whole shelf
+  const airDays = days.replace(/\s*by air$/, '')
 
   const cats = useMemo(() => {
     const m = new Map<string, number>()
@@ -93,6 +98,20 @@ export function ChinaCatalogue({ items, days, askLink }: { items: ChinaItem[]; d
                   {i.image
                     ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={optimizedImg(i.image, 360)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]" />
                     : <span className="absolute inset-0 grid place-items-center text-4xl font-black text-[#c8102e]/20" aria-hidden>进口</span>}
+                  {(() => {
+                    const off = i.options <= 1 && i.originalPrice && i.originalPrice > i.price ? Math.round((1 - i.price / i.originalPrice) * 100) : 0
+                    return (off > 0 || i.isNew) && (
+                      <span className="absolute left-2 top-2 flex flex-col items-start gap-1">
+                        {off > 0 && <span className="rounded-md bg-[#c8102e] px-1.5 py-0.5 text-[11px] font-bold text-white">-{off}%</span>}
+                        {i.isNew && <span className="rounded-md bg-[#f2c14e] px-1.5 py-0.5 text-[11px] font-black text-[#160d0c]">NEW</span>}
+                      </span>
+                    )
+                  })()}
+                  <button type="button" aria-pressed={wishlist.has(i.id)} aria-label={wishlist.has(i.id) ? 'Remove from saved items' : 'Save for later'}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); void (wishlist.has(i.id) ? wishlist.remove(i.id) : wishlist.add(i.id)) }}
+                    className="absolute right-1.5 top-1.5 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-[#1d1210]/60 shadow-sm ring-1 ring-[#1d1210]/10 backdrop-blur transition hover:text-[#c8102e] active:scale-95">
+                    <Heart className={`h-[18px] w-[18px] ${wishlist.has(i.id) ? 'fill-[#c8102e] text-[#c8102e]' : ''}`} />
+                  </button>
                 </span>
                 <span className="flex flex-1 flex-col p-3">
                   <span className="line-clamp-2 text-[13px] font-semibold leading-snug sm:text-sm">{i.name}</span>
@@ -100,7 +119,10 @@ export function ChinaCatalogue({ items, days, askLink }: { items: ChinaItem[]; d
                   <span className="mt-auto pt-2">
                     {i.options > 1 && <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#c8102e]">From</span>}
                     <b className="block text-base font-black text-[#1d1210] sm:text-lg">{tsh(i.fromPrice)}</b>
-                    {i.options > 1 ? <span className="block text-xs text-[#1d1210]/60">{i.options} options</span> : i.originalPrice && <span className="block text-xs text-[#1d1210]/40 line-through">{tsh(i.originalPrice)}</span>}
+                    {i.options > 1
+                      ? <span className="block truncate text-xs text-[#1d1210]/60" title={(i.optionNames || []).join(', ')}>{(i.optionNames || []).length >= 2 ? `${i.optionNames!.slice(0, 3).map((n) => (n.length > 10 ? `${n.slice(0, 9)}…` : n)).join(' · ')}${i.options > 3 ? ` +${i.options - 3}` : ''}` : `${i.options} options`}</span>
+                      : i.originalPrice && <span className="block text-xs text-[#1d1210]/40 line-through">{tsh(i.originalPrice)}</span>}
+                    {airDays && <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#fff4e5] px-2 py-0.5 text-[11px] font-semibold text-[#b45309]"><Plane className="h-3 w-3" />{airDays}</span>}
                   </span>
                 </span>
               </Link>

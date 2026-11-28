@@ -1,3 +1,4 @@
+import { isNewProduct } from '@/lib/product-new'
 import { createClient } from '@supabase/supabase-js'
 import { getCachedData, setCachedData } from '@/lib/database-optimization'
 
@@ -305,7 +306,8 @@ export function toListItem(row: Record<string, any>, match: MatchLevel) {
     same_day_delivery: row.same_day_delivery,
     importChina: row.import_china,
     import_china: row.import_china,
-    is_new: row.is_new,
+    is_new: isNewProduct(row.created_at), // follows the date (lib/product-new.ts)
+    createdAt: row.created_at,
     sold_count: row.sold_count,
     supplier_verified: row.supplier_verified,
     gallery: row.gallery || [],
