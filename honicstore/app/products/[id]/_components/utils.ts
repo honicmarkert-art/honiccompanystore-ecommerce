@@ -72,7 +72,7 @@ export function galleryImages(p: ProductDetail): string[] {
   p.variantImages?.forEach((img) => push(img.imageUrl))
   p.variants?.forEach((v) => push(v.image))
   p.gallery?.forEach((g) => push(g))
-  return list.slice(0, 10)
+  return list.slice(0, 21) // the admin allows a main photo + 20 more
 }
 
 /**
