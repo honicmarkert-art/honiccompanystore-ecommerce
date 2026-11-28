@@ -61,37 +61,37 @@ export default async function ChinaPage() {
         <section className="relative overflow-hidden bg-[#160d0c] text-[#f7f1e8]">
           <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:repeating-linear-gradient(45deg,#c8102e_0_1px,transparent_1px_22px),repeating-linear-gradient(-45deg,#c8102e_0_1px,transparent_1px_22px)]" />
           <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c8102e] opacity-40 blur-3xl sm:h-96 sm:w-96" />
-          <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:py-20">
+          <div className="relative mx-auto grid max-w-6xl gap-6 px-4 py-7 sm:gap-8 sm:px-6 sm:py-14 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:py-20">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-[#f2c14e]/40 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f2c14e]">
+              <p className="inline-flex items-center gap-2 rounded-full border border-[#f2c14e]/40 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f2c14e] sm:text-[11px] sm:tracking-[0.25em]">
                 <span aria-hidden>进口</span> Imported to order
               </p>
-              <h1 className="mt-4 text-[2.1rem] font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              <h1 className="mt-3 text-[1.85rem] font-black leading-[1.08] tracking-tight sm:mt-4 sm:text-5xl lg:text-6xl">
                 Buy from China,<br /><span className="text-[#f2c14e]">delivered in Tanzania.</span>
               </h1>
-              <p className="mt-4 max-w-xl text-base text-[#f7f1e8]/80 sm:text-lg">
-                Parts and electronics we do not keep in local stock. Order here, pay in TSh with mobile money, and we bring it in for you: about <b className="text-white">{air ?? '–'} days by air</b> or <b className="text-white">{sea ?? '–'} days by sea</b>.
+              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#f7f1e8]/80 sm:mt-4 sm:text-lg">
+                <span className="hidden sm:inline">Parts and electronics we do not keep in local stock. </span>Order here, pay in TSh with mobile money, and we bring it in for you: about <b className="text-white">{air ?? '–'} days by air</b> or <b className="text-white">{sea ?? '–'} days by sea</b>.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a href="#catalogue" className="rounded-full bg-[#c8102e] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#c8102e]/30 transition hover:bg-[#a50d26]">Browse {items.length} import items</a>
-                <a href={askLink} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#f7f1e8]/30 px-5 py-3 text-sm font-bold transition hover:border-[#f2c14e] hover:text-[#f2c14e]">Ask for an item</a>
+              <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:flex sm:flex-wrap sm:gap-3">
+                <a href="#catalogue" className="flex min-h-[48px] items-center justify-center rounded-full bg-[#c8102e] px-4 py-3 text-center text-sm font-bold leading-tight text-white shadow-lg shadow-[#c8102e]/30 transition hover:bg-[#a50d26] sm:px-5">Browse {items.length} items</a>
+                <a href={askLink} target="_blank" rel="noopener noreferrer" className="flex min-h-[48px] items-center justify-center rounded-full border border-[#f7f1e8]/30 px-4 py-3 text-center text-sm font-bold leading-tight transition hover:border-[#f2c14e] hover:text-[#f2c14e] sm:px-5">Ask for an item</a>
               </div>
             </div>
 
             {/* the route */}
-            <ol className="relative grid gap-3 rounded-3xl border border-[#f7f1e8]/10 bg-[#f7f1e8]/[0.04] p-5 backdrop-blur-sm sm:p-6" aria-label="How an import order travels">
+            <ol className="relative grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-1 lg:rounded-3xl lg:border lg:border-[#f7f1e8]/10 lg:bg-[#f7f1e8]/[0.04] lg:p-6 lg:backdrop-blur-sm" aria-label="How an import order travels">
               {[
                 { k: '01', t: 'You order and pay', d: 'Same checkout as the rest of the shop, in TSh with mobile money.' },
                 { k: '02', t: 'We order it in China', d: 'Honic buys the item for you once your payment is confirmed.' },
                 { k: '03', t: 'By air or by sea', d: `You choose at checkout: about ${days}, from payment.` },
                 { k: '04', t: 'Delivered or picked up', d: 'We deliver it to you, or you collect it from our store in Dar es Salaam.' },
               ].map((s, i, all) => (
-                <li key={s.k} className="relative flex gap-4">
-                  <span className="relative flex flex-col items-center">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f2c14e] text-sm font-black text-[#160d0c]">{s.k}</span>
-                    {i < all.length - 1 && <span aria-hidden className="mt-1 w-px flex-1 bg-gradient-to-b from-[#f2c14e]/70 to-transparent" />}
+                <li key={s.k} className="relative flex flex-col gap-2 rounded-2xl border border-[#f7f1e8]/10 bg-[#f7f1e8]/[0.05] p-3 sm:p-4 lg:flex-row lg:gap-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+                  <span className="relative flex lg:flex-col lg:items-center">
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f2c14e] text-xs font-black text-[#160d0c] lg:h-10 lg:w-10 lg:text-sm">{s.k}</span>
+                    {i < all.length - 1 && <span aria-hidden className="mt-1 hidden w-px flex-1 bg-gradient-to-b from-[#f2c14e]/70 to-transparent lg:block" />}
                   </span>
-                  <span className="pb-2"><b className="block text-[15px]">{s.t}</b><span className="text-sm text-[#f7f1e8]/70">{s.d}</span></span>
+                  <span className="min-w-0 lg:pb-2"><b className="block text-[13px] leading-snug sm:text-[15px]">{s.t}</b><span className="mt-0.5 block text-xs leading-snug text-[#f7f1e8]/70 sm:text-sm">{s.d}</span></span>
                 </li>
               ))}
             </ol>
@@ -100,10 +100,10 @@ export default async function ChinaPage() {
 
         {/* three plain facts */}
         <section className="border-b border-[#1d1210]/10 bg-[#fffaf2]">
-          <dl className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-[#1d1210]/10 px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6">
-            <div className="py-5 sm:px-6"><dt className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#c8102e]">Arrives in</dt><dd className="mt-1 text-2xl font-black">{air ?? '–'} days by air</dd><dd className="text-sm text-[#1d1210]/60">or {sea ?? '–'} days by sea, from payment</dd></div>
-            <div className="py-5 sm:px-6"><dt className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#c8102e]">You pay</dt><dd className="mt-1 text-2xl font-black">TSh, mobile money</dd><dd className="text-sm text-[#1d1210]/60">full total shown before you pay</dd></div>
-            <div className="py-5 sm:px-6"><dt className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#c8102e]">Returns</dt><dd className="mt-1 text-2xl font-black">{RETURN_DAYS} days</dd><dd className="text-sm text-[#1d1210]/60">to report a problem, as in our <a href="/support/returns-refunds" className="underline decoration-[#c8102e] underline-offset-2">returns policy</a></dd></div>
+          <dl className="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-[#1d1210]/10 px-1 sm:px-6">
+            <div className="min-w-0 px-2 py-4 text-center sm:px-6 sm:py-5 sm:text-left"><dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#c8102e] sm:text-[11px] sm:tracking-[0.2em]">Arrives in</dt><dd className="mt-1 text-base font-black leading-tight sm:text-2xl">{air ?? '–'} days<span className="hidden sm:inline"> by air</span></dd><dd className="mt-0.5 text-[11px] leading-snug text-[#1d1210]/60 sm:text-sm"><span className="sm:hidden">by air · sea {sea ?? '–'}</span><span className="hidden sm:inline">or {sea ?? '–'} days by sea, from payment</span></dd></div>
+            <div className="min-w-0 px-2 py-4 text-center sm:px-6 sm:py-5 sm:text-left"><dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#c8102e] sm:text-[11px] sm:tracking-[0.2em]">You pay</dt><dd className="mt-1 text-base font-black leading-tight sm:text-2xl">TSh<span className="hidden sm:inline">, mobile money</span></dd><dd className="mt-0.5 text-[11px] leading-snug text-[#1d1210]/60 sm:text-sm"><span className="sm:hidden">mobile money</span><span className="hidden sm:inline">full total shown before you pay</span></dd></div>
+            <div className="min-w-0 px-2 py-4 text-center sm:px-6 sm:py-5 sm:text-left"><dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#c8102e] sm:text-[11px] sm:tracking-[0.2em]">Returns</dt><dd className="mt-1 text-base font-black leading-tight sm:text-2xl">{RETURN_DAYS} days</dd><dd className="mt-0.5 text-[11px] leading-snug text-[#1d1210]/60 sm:text-sm"><a href="/support/returns-refunds" className="underline decoration-[#c8102e] underline-offset-2"><span className="sm:hidden">policy</span><span className="hidden sm:inline">to report a problem, see the returns policy</span></a></dd></div>
           </dl>
         </section>
 
