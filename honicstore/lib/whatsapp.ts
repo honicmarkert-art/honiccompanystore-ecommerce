@@ -54,27 +54,33 @@ async function post(payload: Record<string, unknown>): Promise<{ ok: boolean; id
   }
 }
 
-async function log(phone: string, kind: string, template: string | null, ref: string | null, r: { ok: boolean; id?: string; error?: string }) {
+type LogExtra = { body?: string | null; sentBy?: string | null }
+async function log(phone: string, kind: string, template: string | null, ref: string | null, r: { ok: boolean; id?: string; error?: string }, extra: LogExtra = {}) {
   try {
-    await getSupabaseClient().from('whatsapp_messages').insert({ wa_message_id: r.id || null, phone, kind, template, ref, status: r.ok ? 'sent' : 'failed', error: r.ok ? null : (r.error || '').slice(0, 300) })
+    await getSupabaseClient().from('whatsapp_messages').insert({
+      wa_message_id: r.id || null, phone, kind, template, ref, status: r.ok ? 'sent' : 'failed', error: r.ok ? null : (r.error || '').slice(0, 300),
+      direction: 'out', body: extra.body ? extra.body.slice(0, 4000) : null, sent_by: extra.sentBy || null,
+    })
   } catch { /* logging must never break sending */ }
 }
 
 /** Send an approved template. `components` follow the Cloud API format. */
-export async function sendTemplate(phone: string, template: string, components: Component[], meta: { kind: string; ref?: string | null }) {
+export async function sendTemplate(phone: string, template: string, components: Component[], meta: { kind: string; ref?: string | null; sentBy?: string | null }) {
   const r = await post({ to: phone, type: 'template', template: { name: template, language: { code: LANG() }, components } })
   if (!r.ok) logger.error(`WhatsApp template ${template} failed`, new Error(r.error || 'failed'))
-  await log(phone, meta.kind, template, meta.ref || null, r)
+  // the inbox shows the values that went into the template (name, order number, amount...)
+  const values = components.filter((c) => c.type === 'body').flatMap((c) => ((c.parameters as { text?: string }[]) || []).map((p) => p.text || '')).filter(Boolean)
+  await log(phone, meta.kind, template, meta.ref || null, r, { body: values.join(' · ') || null, sentBy: meta.sentBy })
   return r
 }
 
 /** Free text: only inside the 24 h window after the customer wrote to us. */
-export async function sendTextIfWindowOpen(phone: string, body: string, meta: { kind: string; ref?: string | null }) {
+export async function sendTextIfWindowOpen(phone: string, body: string, meta: { kind: string; ref?: string | null; sentBy?: string | null }) {
   const { data } = await getSupabaseClient().from('whatsapp_contacts').select('last_inbound_at').eq('phone', phone).maybeSingle()
   const open = data?.last_inbound_at && Date.now() - new Date(data.last_inbound_at).getTime() < 23.5 * 3600_000
   if (!open) return { ok: false, error: 'outside the 24 h window' }
   const r = await post({ to: phone, type: 'text', text: { preview_url: true, body: body.slice(0, 4000) } })
-  await log(phone, meta.kind, null, meta.ref || null, r)
+  await log(phone, meta.kind, null, meta.ref || null, r, { body, sentBy: meta.sentBy })
   return r
 }
 

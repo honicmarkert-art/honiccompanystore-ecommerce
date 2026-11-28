@@ -495,6 +495,28 @@ export function getAdminNoticeEmails(): string[] {
   return emails
 }
 
+/** A customer started writing on WhatsApp (sent at most once per 30 minutes per customer). */
+export async function sendAdminWhatsappNotice(input: { phone: string; name: string | null; text: string }): Promise<void> {
+  const admins = getAdminNoticeEmails()
+  if (!admins.length) return
+  const adminUrl = (process.env.ADMIN_APP_URL || '').trim().replace(/\/$/, '')
+  const link = /^https:\/\//.test(adminUrl) ? `${adminUrl}/inbox?phone=${encodeURIComponent(input.phone)}` : ''
+  const who = input.name ? `${input.name} (+${input.phone})` : `+${input.phone}`
+  const text = input.text.slice(0, 500)
+  try {
+    await sendEmail({
+      to: admins,
+      subject: `WhatsApp: new message from ${input.name || '+' + input.phone}`,
+      text: `${who} wrote on WhatsApp:\n\n${text}${link ? `\n\nReply in the admin inbox: ${link}` : ''}\n\nReplies are possible for 24 hours after the customer's last message.`,
+      html: `<p><strong>${esc(who)}</strong> wrote on WhatsApp:</p><blockquote style="margin:0;padding:8px 12px;border-left:3px solid #25d366;background:#f6f6f6">${esc(text)}</blockquote>`
+        + (link ? `<p><a href="${esc(link)}">Reply in the admin inbox</a></p>` : '')
+        + '<p style="color:#666;font-size:13px">Replies are possible for 24 hours after the customer\'s last message.</p>',
+    })
+  } catch (error) {
+    logger.error('WhatsApp notice email failed', error)
+  }
+}
+
 /**
  * Tells the team a payment arrived, so the order gets confirmed quickly. Sent once per order (only
  * by the request that marks it paid). ADMIN_APP_URL links straight to the order in the admin app.
