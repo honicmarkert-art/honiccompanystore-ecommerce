@@ -309,6 +309,7 @@ export function toListItem(row: Record<string, any>, match: MatchLevel) {
     is_new: isNewProduct(row.created_at), // follows the date (lib/product-new.ts)
     createdAt: row.created_at,
     sold_count: row.sold_count,
+    views: row.views,
     supplier_verified: row.supplier_verified,
     gallery: row.gallery || [],
     variants,

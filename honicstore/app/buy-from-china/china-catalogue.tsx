@@ -11,10 +11,11 @@ import { Heart, Plane, Search, Star, X } from 'lucide-react'
 import { optimizedImg } from '@/lib/image-optimize'
 import { useWishlist } from '@/hooks/use-wishlist'
 import { spreadByCategory } from '@/lib/spread'
+import { isPopular, soldLabel } from '@/lib/product-badges'
 
 export type ChinaItem = {
   id: number; name: string; slug: string | null; price: number; originalPrice: number | null; image: string | null
-  category: string; brand: string | null; rating: number; reviews: number; sold: number; createdAt: string
+  category: string; brand: string | null; rating: number; reviews: number; sold: number; createdAt: string; views?: number
   /** number of options (sizes, models...) and the lowest price among them */
   options: number; fromPrice: number
   /** first option names for the card (e.g. 1 pc · 5 pcs) and the date-based New flag (lib/product-new.ts) */
@@ -119,7 +120,15 @@ export function ChinaCatalogue({ items, days, askLink }: { items: ChinaItem[]; d
                 </span>
                 <span className="flex flex-1 flex-col p-3">
                   <span className="line-clamp-2 text-[13px] font-semibold leading-snug sm:text-sm">{i.name}</span>
-                  {i.reviews > 0 && <span className="mt-1 flex items-center gap-1 text-[11px] text-[#1d1210]/60"><Star className="h-3 w-3 fill-[#f2c14e] text-[#f2c14e]" />{i.rating.toFixed(1)} · {i.reviews}</span>}
+                  {/* real ratings and paid sales only */}
+                  {(i.reviews > 0 || i.sold > 0) && (
+                    <span className="mt-1 flex items-center gap-1.5 text-[11px] text-[#1d1210]/70">
+                      {i.reviews > 0 && <span className="flex items-center gap-0.5 font-semibold text-[#1d1210]"><Star className="h-3 w-3 fill-[#f2c14e] text-[#f2c14e]" />{i.rating.toFixed(1)}</span>}
+                      {i.reviews > 0 && i.sold > 0 && <span className="h-3 w-px bg-[#1d1210]/20" aria-hidden />}
+                      {i.sold > 0 && <span>{soldLabel(i.sold)} sold</span>}
+                    </span>
+                  )}
+                  {isPopular(i.views) && <span className="mt-1 text-[11px] font-semibold text-[#c8102e]">🔥 Popular</span>}
                   <span className="mt-auto pt-2">
                     {i.options > 1 && <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#c8102e]">From</span>}
                     <b className="block text-base font-black text-[#1d1210] sm:text-lg">{tsh(i.fromPrice)}</b>

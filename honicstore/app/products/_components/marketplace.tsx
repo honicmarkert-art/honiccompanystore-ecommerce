@@ -33,7 +33,8 @@ import { freeDeliveryThreshold } from '@/lib/shipping-pricing'
 import { useCurrency } from '@/contexts/currency-context'
 import { useCart } from '@/hooks/use-cart'
 import { useWishlist } from '@/hooks/use-wishlist'
-import { spreadPaged } from '@/lib/spread'
+import { seededRandom, spreadPaged } from '@/lib/spread'
+import { isPopular, soldLabel } from '@/lib/product-badges'
 import { useToast } from '@/hooks/use-toast'
 import { usePublicCompanyContext } from '@/contexts/public-company-context'
 import { checkProductStock } from '@/utils/stock-validation'
@@ -67,6 +68,7 @@ type Product = {
   reviews?: number
   category?: string
   sold_count?: number
+  views?: number
   free_delivery?: boolean
   freeDelivery?: boolean
   importChina?: boolean
@@ -144,6 +146,36 @@ function seeded(seed: number) {
  * 2 or 3 pool items in every block of 10 regular items, at random places inside the block and never
  * next to each other (each pool item once). Same seed = same layout, so loading more never reshuffles.
  */
+/**
+ * Search / category results in best-match order: same rule as the feed (2-3 imports per 10, never side by
+ * side). Imports that don't fit (results that are mostly imports) follow after the local items.
+ */
+function mixResults<T extends { id: number; importChina?: boolean; import_china?: boolean }>(list: T[], seed: number): T[] {
+  const isImport = (p: T) => !!(p.importChina || p.import_china)
+  const local = list.filter((p) => !isImport(p))
+  const imports = list.filter(isImport)
+  if (!imports.length || !local.length) return list
+  const out: T[] = []
+  let next = 0
+  for (let start = 0; start < local.length; start += 10) {
+    const block = local.slice(start, start + 10)
+    const rnd = seededRandom(seed + start)
+    // a full block takes 2 or 3 imports; a shorter last block about 3 per 10 (at least 1 when it has 3+ items)
+    const take = block.length === 10 ? (rnd() < 0.5 ? 2 : 3) : block.length >= 3 ? Math.max(1, Math.round(block.length * 0.3)) : 0
+    const points: number[] = []
+    for (let guard = 0; points.length < take && guard < 60; guard++) {
+      const p = 1 + Math.floor(rnd() * Math.max(1, block.length - 1)) // after p local items, never at the very end
+      if (points.every((q) => Math.abs(q - p) >= 2)) points.push(p)
+    }
+    block.forEach((p, i) => {
+      out.push(p)
+      if (points.includes(i + 1) && next < imports.length) out.push(imports[next++])
+    })
+  }
+  return [...out, ...imports.slice(next)] // imports that don't fit follow the local items
+}
+const textSeed = (t: string) => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0 }
+
 function mixIn<T extends { id: number }>(base: T[], pool: T[], seed: number): T[] {
   if (!pool.length) return base
   const seen = new Set(base.map((p) => p.id))
@@ -1242,15 +1274,20 @@ function ProductCard({ p, formatPrice, onOpen, onAdd, qty, onQty, saved, onSave 
             <span className="text-[15px] font-black sm:text-base">{formatPrice(fromPrice)}</span>
             {off > 0 && <span className="text-[11px] text-neutral-400 line-through">{formatPrice(orig)}</span>}
           </div>
+          {/* real ratings and paid sales only: shown once they exist */}
+          {((p.rating ?? 0) > 0 || (p.sold_count ?? 0) > 0) && (
+            <p className="mt-1 flex items-center gap-1.5 text-[11px] text-neutral-600">
+              {(p.rating ?? 0) > 0 && <span className="flex items-center gap-0.5 font-semibold text-neutral-800"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{Number(p.rating).toFixed(1)}</span>}
+              {(p.rating ?? 0) > 0 && (p.sold_count ?? 0) > 0 && <span className="h-3 w-px bg-neutral-300" aria-hidden />}
+              {(p.sold_count ?? 0) > 0 && <span>{soldLabel(p.sold_count)} sold</span>}
+            </p>
+          )}
           <div className="mt-1 flex min-h-[1rem] flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-neutral-500">
-            {(p.rating ?? 0) > 0 && (
-              <span className="flex items-center gap-0.5"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{Number(p.rating).toFixed(1)}</span>
-            )}
+            {isPopular(p.views) && <span className="font-semibold text-rose-600">🔥 Popular</span>}
             {multi && <span className="max-w-full truncate font-medium text-neutral-700" title={optionNames.join(', ')}>{optionPreview || `${optionCount} options`}</span>}
             {lowStock && !multi
               ? <span className="font-semibold text-amber-600">Only {stock} left</span>
-              : (p.sold_count ?? 0) > 0 ? <span>{p.sold_count} sold</span>
-                : inStock && !sameDay && !freeDelivery && <span className="flex items-center gap-0.5 font-medium text-emerald-700"><Check className="h-3 w-3" />In stock</span>}
+              : inStock && !sameDay && !freeDelivery && <span className="flex items-center gap-0.5 font-medium text-emerald-700"><Check className="h-3 w-3" />In stock</span>}
             {sameDay
               ? <span className="flex items-center gap-0.5 font-medium text-orange-600"><Zap className="h-3 w-3" />Same day</span>
               : freeDelivery && <span className="flex items-center gap-0.5 font-medium text-emerald-700"><Truck className="h-3 w-3" />Free delivery</span>}
@@ -1562,6 +1599,8 @@ function SearchResults({
   const seller = state.seller
   const title = seller ? (q ? `“${q}” from ${seller.name}` : seller.name) : q ? (ai ? 'AI search' : `Results for “${q}”`) : category?.name || sortTitle || 'All products'
   const hasFilters = !!(minPrice || maxPrice || inStock || (q && category) || sort !== 'relevance' || seller)
+  // best-match / popular order: spread imports out; an explicit sort (price, newest, rating) keeps its order
+  const shown = useMemo(() => (sort === 'relevance' || sort === 'popular' ? mixResults(state.products, textSeed(`${q}|${category?.slug || ''}`)) : state.products), [state.products, sort, q, category])
 
   return (
     <section className="mx-auto max-w-[1200px] px-3 py-5 sm:px-4 sm:py-8" aria-live="polite">
@@ -1719,7 +1758,7 @@ function SearchResults({
           })}
         </div>
       ) : state.products.length > 0 ? (
-        <ProductGrid products={state.products} formatPrice={formatPrice} onOpen={onOpen} onAdd={onAdd} cart={cart} />
+        <ProductGrid products={shown} formatPrice={formatPrice} onOpen={onOpen} onAdd={onAdd} cart={cart} />
       ) : null}
 
       {/* AI search: animated "thinking" panel so the wait feels natural (typed search keeps the quick skeleton) */}

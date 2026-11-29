@@ -40,7 +40,6 @@ export default async function HomePage() {
   const comingSoon = departments.filter((d) => d.count === 0)
   const liveDepartments = openDepartments.length
   // few departments open (early days): fewer, wider cards so the row is filled
-  const wideCards = liveDepartments <= 2
 
   return (
     <div className="min-h-screen bg-[#f6f6f7] text-neutral-950">
@@ -111,33 +110,33 @@ export default async function HomePage() {
                 All categories <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
-            {/* open departments: big picture cards */}
-            <div className={`grid gap-3 ${wideCards ? 'sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'}`}>
+            {/* open departments: compact tiles (a whole row on desktop, 3 across on phones) */}
+            <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-6 xl:grid-cols-8">
               {openDepartments.map((d) => (
-                <Link key={d.id} href={deptHref(d.slug)} className="group relative overflow-hidden rounded-3xl bg-neutral-900 text-white ring-1 ring-neutral-200/70 transition hover:shadow-xl">
-                  <div className={wideCards ? 'aspect-[16/9] sm:aspect-[2/1]' : 'aspect-[4/3]'}>
-                    {d.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={optimizedImg(d.image, wideCards ? 640 : 320)} alt="" loading="lazy" className="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100" />
-                    ) : (
-                      <span className="grid h-full place-items-center bg-gradient-to-br from-orange-500 to-amber-500"><CategoryIcon slug={d.slug} className="h-10 w-10" /></span>
-                    )}
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-10">
-                    <p className={`font-bold leading-tight ${wideCards ? 'text-xl sm:text-2xl' : ''}`}>{d.name}</p>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-white/80">{d.count} {d.count === 1 ? 'product' : 'products'} <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" /></p>
-                  </div>
-                </Link>
+                <li key={d.id}>
+                  <Link href={deptHref(d.slug)} className="group flex h-full flex-col items-center rounded-2xl bg-white p-2 text-center ring-1 ring-neutral-200/70 transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-orange-300 sm:p-2.5">
+                    <span className="relative block aspect-square w-full overflow-hidden rounded-xl bg-orange-50">
+                      {d.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={optimizedImg(d.image, 240)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                      ) : (
+                        <span className="absolute inset-0 grid place-items-center bg-gradient-to-br from-orange-500 to-amber-500 text-white"><CategoryIcon slug={d.slug} className="h-8 w-8" /></span>
+                      )}
+                    </span>
+                    <span className="mt-2 line-clamp-2 min-h-[2.1rem] text-[12px] font-bold leading-tight text-neutral-900 group-hover:text-orange-600 sm:text-[13px]">{d.name}</span>
+                    <span className="mt-0.5 text-[11px] text-neutral-500">{d.count} {d.count === 1 ? 'item' : 'items'}</span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
 
             {/* departments still waiting for sellers: compact strip */}
             {comingSoon.length > 0 && (
               <div className="mt-3 flex flex-col gap-3 rounded-3xl border border-dashed border-neutral-300 bg-white p-4 sm:flex-row sm:items-center">
                 <p className="shrink-0 text-xs font-bold uppercase tracking-wider text-neutral-400">Coming soon</p>
-                <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+                <div className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
                   {comingSoon.map((d) => (
-                    <span key={d.id} className="flex items-center gap-1.5 rounded-full bg-neutral-50 px-3 py-1 text-xs font-semibold text-neutral-600 ring-1 ring-neutral-200">
+                    <span key={d.id} className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-neutral-50 px-3 py-1 text-xs font-semibold text-neutral-600 ring-1 ring-neutral-200">
                       <CategoryIcon slug={d.slug} className="h-3.5 w-3.5 text-neutral-400" /> {d.name}
                     </span>
                   ))}
