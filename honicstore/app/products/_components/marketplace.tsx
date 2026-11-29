@@ -33,6 +33,7 @@ import { freeDeliveryThreshold } from '@/lib/shipping-pricing'
 import { useCurrency } from '@/contexts/currency-context'
 import { useCart } from '@/hooks/use-cart'
 import { useWishlist } from '@/hooks/use-wishlist'
+import { spreadPaged } from '@/lib/spread'
 import { useToast } from '@/hooks/use-toast'
 import { usePublicCompanyContext } from '@/contexts/public-company-context'
 import { checkProductStock } from '@/utils/stock-validation'
@@ -438,7 +439,9 @@ function Marketplace() {
     return () => { off = true }
   }, [])
   const shownProducts = useMemo(() => {
-    const base = activeChip ? products.filter(p => p.category === activeChip) : products
+    // the feed comes in 'popular' order, which groups same-category items: spread them out, page by page
+    const spread = spreadPaged(products, PAGE_SIZE, mixSeed, (p) => p.category)
+    const base = activeChip ? spread.filter(p => p.category === activeChip) : spread
     const pool = activeChip ? chinaPool.filter(p => p.category === activeChip) : chinaPool
     return mixIn(base, pool, mixSeed)
   }, [products, chinaPool, activeChip, mixSeed])

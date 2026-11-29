@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { getCategories, searchProducts } from '@/lib/product-search'
+import { hourSeed, spreadByCategory } from '@/lib/spread'
 
 /**
  * Data for the home and categories pages, loaded on the server (fast first paint, SEO).
@@ -45,7 +46,8 @@ const slim = (p: Record<string, unknown>): HomeProduct => ({
 async function list(sort: 'popular' | 'newest', limit: number): Promise<HomeProduct[]> {
   try {
     const r = await searchProducts({ sort, limit })
-    return (r.products as Record<string, unknown>[]).map(slim)
+    // same products, mixed order (changes every hour; no runs of one category)
+    return spreadByCategory((r.products as Record<string, unknown>[]).map(slim), hourSeed() + (sort === 'newest' ? 7 : 0), (p) => p.category)
   } catch {
     return []
   }

@@ -10,6 +10,7 @@ import Link from 'next/link'
 import { Heart, Plane, Search, Star, X } from 'lucide-react'
 import { optimizedImg } from '@/lib/image-optimize'
 import { useWishlist } from '@/hooks/use-wishlist'
+import { spreadByCategory } from '@/lib/spread'
 
 export type ChinaItem = {
   id: number; name: string; slug: string | null; price: number; originalPrice: number | null; image: string | null
@@ -29,6 +30,7 @@ export function ChinaCatalogue({ items, days, askLink }: { items: ChinaItem[]; d
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
   const [sort, setSort] = useState<Sort>('popular')
+  const [seed] = useState(() => Math.floor(Math.random() * 1_000_000)) // a new mix each visit
   const wishlist = useWishlist() // once for the whole shelf
   const airDays = days.replace(/\s*by air$/, '')
 
@@ -45,8 +47,10 @@ export function ChinaCatalogue({ items, days, askLink }: { items: ChinaItem[]; d
       popular: (a, b) => b.sold - a.sold, newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
       price_asc: (a, b) => a.fromPrice - b.fromPrice, price_desc: (a, b) => b.fromPrice - a.fromPrice,
     }
+    // default view: no sales counted yet, so 'most bought' would just be import order; mix categories instead
+    if (sort === 'popular' && !words.length && list.every((i) => i.sold === list[0]?.sold)) return spreadByCategory(list, seed, (i) => i.category)
     return [...list].sort(by[sort])
-  }, [items, q, cat, sort])
+  }, [items, q, cat, sort, seed])
 
   return (
     <section id="catalogue" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:px-6 sm:py-14">
