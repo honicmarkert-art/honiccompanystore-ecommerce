@@ -110,21 +110,23 @@ export default async function HomePage() {
                 All categories <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
-            {/* open departments: compact tiles (a whole row on desktop, 3 across on phones) */}
-            <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-6 xl:grid-cols-8">
+            {/* open departments: round photos, no boxes (one swipe row on phones, centred row on desktop) */}
+            <ul className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 pt-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-6 sm:gap-x-4 sm:gap-y-6 sm:overflow-visible sm:px-0 lg:grid-cols-8 [&::-webkit-scrollbar]:hidden">
               {openDepartments.map((d) => (
-                <li key={d.id}>
-                  <Link href={deptHref(d.slug)} className="group flex h-full flex-col items-center rounded-2xl bg-white p-2 text-center ring-1 ring-neutral-200/70 transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-orange-300 sm:p-2.5">
-                    <span className="relative block aspect-square w-full overflow-hidden rounded-xl bg-orange-50">
-                      {d.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={optimizedImg(d.image, 240)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                      ) : (
-                        <span className="absolute inset-0 grid place-items-center bg-gradient-to-br from-orange-500 to-amber-500 text-white"><CategoryIcon slug={d.slug} className="h-8 w-8" /></span>
-                      )}
+                <li key={d.id} className="w-[84px] shrink-0 snap-start sm:w-auto">
+                  <Link href={deptHref(d.slug)} className="group flex flex-col items-center text-center">
+                    <span className="relative grid h-[76px] w-[76px] place-items-center rounded-full bg-gradient-to-br from-orange-200 via-amber-100 to-rose-200 p-[3px] transition duration-300 group-hover:from-orange-500 group-hover:via-amber-400 group-hover:to-rose-500 sm:h-[104px] sm:w-[104px]">
+                      <span className="relative block h-full w-full overflow-hidden rounded-full bg-white ring-2 ring-white">
+                        {d.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={optimizedImg(d.image, 220)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                        ) : (
+                          <span className="absolute inset-0 grid place-items-center bg-gradient-to-br from-orange-500 to-amber-500 text-white"><CategoryIcon slug={d.slug} className="h-8 w-8" /></span>
+                        )}
+                      </span>
+                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-neutral-950 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm sm:text-[11px]">{d.count}</span>
                     </span>
-                    <span className="mt-2 line-clamp-2 min-h-[2.1rem] text-[12px] font-bold leading-tight text-neutral-900 group-hover:text-orange-600 sm:text-[13px]">{d.name}</span>
-                    <span className="mt-0.5 text-[11px] text-neutral-500">{d.count} {d.count === 1 ? 'item' : 'items'}</span>
+                    <span className="mt-3 line-clamp-2 text-[12px] font-semibold leading-tight text-neutral-800 transition group-hover:text-orange-600 sm:text-[13px]">{d.name}</span>
                   </Link>
                 </li>
               ))}
