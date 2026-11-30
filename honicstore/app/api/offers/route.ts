@@ -20,7 +20,8 @@ const Body = z.object({
   quantity: z.number().int().min(1).max(10000),
   offerPrice: z.number().positive(),
   name: z.string().trim().max(80).optional().default(''),
-  phone: z.string().trim().min(9, 'Enter your phone number').max(20),
+  /** optional: the offer is sent from the shopper's own WhatsApp (the team sees the number there) */
+  phone: z.string().trim().max(20).optional().default(''),
   email: z.string().trim().email().max(120).optional().or(z.literal('')),
   region: z.string().trim().max(60).optional().default(''),
   note: z.string().trim().max(300).optional().default(''),
@@ -35,8 +36,7 @@ export async function POST(request: NextRequest) {
   const parsed = Body.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Check your offer' }, { status: 400 })
   const b = parsed.data
-  const phone = tzPhone(b.phone)
-  if (!phone) return NextResponse.json({ error: 'Enter a valid Tanzanian phone number (e.g. 0712 345 678)' }, { status: 400 })
+  const phone = b.phone ? tzPhone(b.phone) : null // a wrong account number is simply not saved
 
   const supabase = getSupabaseClient()
   const { data: p } = await supabase.from('products').select('id, name, price, slug, supplier_id, in_stock').eq('id', b.productId).maybeSingle()

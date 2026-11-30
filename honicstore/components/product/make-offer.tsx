@@ -30,7 +30,8 @@ export function MakeOffer(p: Props) {
   const [qty, setQty] = useState(Math.max(1, p.quantity || 1))
   const [offer, setOffer] = useState('')
   const [name, setName] = useState(p.defaultName || '')
-  const [phone, setPhone] = useState(p.defaultPhone || '')
+  // no phone field: the shopper sends the offer from their own WhatsApp; an account phone is still passed along
+  const phone = p.defaultPhone || ''
   const [region, setRegion] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -120,10 +121,7 @@ export function MakeOffer(p: Props) {
               </div>
               {saving > 0 && <p className="rounded-xl bg-orange-50 px-3.5 py-2.5 text-sm text-orange-900 dark:bg-orange-950/30 dark:text-orange-200">Total {p.formatPrice(offerNum * qty)} · you&apos;d save {p.formatPrice(saving)}</p>}
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block"><span className="mb-1.5 block text-sm font-semibold">Jina · Name</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} className={field} /></label>
-                <label className="block"><span className="mb-1.5 block text-sm font-semibold">Simu · Phone</span><input value={phone} onChange={(e) => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" placeholder="0712 345 678" maxLength={20} className={field} /></label>
-              </div>
+              <label className="block"><span className="mb-1.5 block text-sm font-semibold">Jina · Name</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} className={field} /></label>
               <label className="block"><span className="mb-1.5 block text-sm font-semibold">Mkoa · Region</span><input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="e.g. Dar es Salaam" maxLength={60} className={field} /></label>
               <label className="block"><span className="mb-1.5 block text-sm font-semibold">Maelezo · Note</span><textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={300} className={field} /></label>
 
