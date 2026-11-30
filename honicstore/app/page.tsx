@@ -7,6 +7,7 @@ import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { HomeSearch } from '@/components/home/home-search'
 import { CategoryIcon } from '@/components/home/category-icon'
+import { DepartmentHexRow } from '@/components/home/department-hex-row'
 import { ProductTile, productHref } from '@/components/home/product-tile'
 import { getHomeData } from '@/lib/home-data'
 import { optimizedImg } from '@/lib/image-optimize'
@@ -110,27 +111,8 @@ export default async function HomePage() {
                 All categories <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
-            {/* open departments: round photos, no boxes (one swipe row on phones, centred row on desktop) */}
-            <ul className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 pt-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-6 sm:gap-x-4 sm:gap-y-6 sm:overflow-visible sm:px-0 lg:grid-cols-8 [&::-webkit-scrollbar]:hidden">
-              {openDepartments.map((d) => (
-                <li key={d.id} className="w-[84px] shrink-0 snap-start sm:w-auto">
-                  <Link href={deptHref(d.slug)} className="group flex flex-col items-center text-center">
-                    <span className="relative grid h-[76px] w-[76px] place-items-center rounded-full bg-gradient-to-br from-orange-200 via-amber-100 to-rose-200 p-[3px] transition duration-300 group-hover:from-orange-500 group-hover:via-amber-400 group-hover:to-rose-500 sm:h-[104px] sm:w-[104px]">
-                      <span className="relative block h-full w-full overflow-hidden rounded-full bg-white ring-2 ring-white">
-                        {d.image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={optimizedImg(d.image, 220)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110" />
-                        ) : (
-                          <span className="absolute inset-0 grid place-items-center bg-gradient-to-br from-orange-500 to-amber-500 text-white"><CategoryIcon slug={d.slug} className="h-8 w-8" /></span>
-                        )}
-                      </span>
-                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-neutral-950 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm sm:text-[11px]">{d.count}</span>
-                    </span>
-                    <span className="mt-3 line-clamp-2 text-[12px] font-semibold leading-tight text-neutral-800 transition group-hover:text-orange-600 sm:text-[13px]">{d.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {/* open departments: honeycomb row (slides on its own when there are too many) */}
+            <DepartmentHexRow departments={openDepartments.map((d) => ({ id: d.id, name: d.name, slug: d.slug, href: deptHref(d.slug), image: d.image ? optimizedImg(d.image, 240) : null, count: d.count }))} />
 
             {/* departments still waiting for sellers: compact strip */}
             {comingSoon.length > 0 && (
