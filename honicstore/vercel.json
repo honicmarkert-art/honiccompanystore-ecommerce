@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "modern-style": false
+    }
+  },
   "crons": [
     { "path": "/api/cron/cleanup-orders", "schedule": "0 1 * * *" },
     { "path": "/api/cron/check-premium-expiration", "schedule": "30 1 * * *" },

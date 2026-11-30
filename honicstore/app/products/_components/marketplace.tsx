@@ -28,7 +28,7 @@ import {
   ArrowRight, BadgeCheck, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
   ClipboardList, FileText, Home, LayoutGrid, Loader2, Menu, MessageCircle, Minus, Plus,
   ScanSearch, Search, ShieldCheck, ShoppingBag, ShoppingCart, Sparkles, Star, Truck, User, X, Zap, Plane, Heart } from 'lucide-react'
-import { optimizedImg } from '@/lib/image-optimize'
+import { optimizedImg, productCardImg } from '@/lib/image-optimize'
 import { freeDeliveryThreshold } from '@/lib/shipping-pricing'
 import { useCurrency } from '@/contexts/currency-context'
 import { useCart } from '@/hooks/use-cart'
@@ -1101,14 +1101,17 @@ function PromoCarousel({ slide, setSlide, setPaused, products }: {
 }
 
 function ProductImg({ src, alt, className }: { src?: string | null; alt: string; className?: string }) {
-  const [err, setErr] = useState(false)
+  // remember which picture failed: a new src starts fresh without an effect
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const failed = !!src && failedSrc === src
+  const url = !failed && isImageUrl(src) ? productCardImg(src) : '/placeholder.svg'
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={!isImageUrl(src) || err ? '/placeholder.svg' : optimizedImg(src, 192)}
+      src={url}
       alt={alt}
       loading="lazy"
-      onError={() => setErr(true)}
+      onError={() => setFailedSrc(src || null)}
       className={className}
     />
   )
@@ -1120,17 +1123,21 @@ function ProductImg({ src, alt, className }: { src?: string | null; alt: string;
  * a room — fill the square (cover) instead of shrinking to a thin strip.
  */
 function CardImg({ src, alt, className = '' }: { src?: string | null; alt: string; className?: string }) {
-  const [err, setErr] = useState(false)
+  // remember which picture failed: a new src starts fresh without an effect
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const failed = !!src && failedSrc === src
+  const url = !failed && isImageUrl(src) ? productCardImg(src) : '/placeholder.svg'
+  const placeholder = url === '/placeholder.svg'
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={!isImageUrl(src) || err ? '/placeholder.svg' : optimizedImg(src, 240)}
+      src={url}
       alt={alt}
       loading="lazy"
       decoding="async"
-      onError={() => setErr(true)}
+      onError={() => setFailedSrc(src || null)}
       // every photo fills the square card (tall or wide photos are trimmed at the edges, never shrunk)
-      className={`absolute inset-0 h-full w-full ${!isImageUrl(src) || err ? 'object-contain p-6' : 'object-cover'} ${className}`}
+      className={`absolute inset-0 h-full w-full ${placeholder ? 'object-contain p-6' : 'object-cover'} ${className}`}
     />
   )
 }

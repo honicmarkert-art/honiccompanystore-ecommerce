@@ -8,7 +8,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Heart, Plane, Search, Star, X } from 'lucide-react'
-import { optimizedImg } from '@/lib/image-optimize'
+import { productCardImg } from '@/lib/image-optimize'
 import { useWishlist } from '@/hooks/use-wishlist'
 import { spreadByCategory } from '@/lib/spread'
 import { isPopular, soldLabel } from '@/lib/product-badges'
@@ -101,7 +101,7 @@ export function ChinaCatalogue({ items, days, askLink }: { items: ChinaItem[]; d
                 className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#1d1210]/10 bg-white transition hover:-translate-y-0.5 hover:border-[#c8102e]/40 hover:shadow-xl hover:shadow-[#c8102e]/10">
                 <span className="relative block aspect-square overflow-hidden bg-[#fbf6ee]">
                   {i.image
-                    ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={optimizedImg(i.image, 360)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]" />
+                    ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={productCardImg(i.image)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]" />
                     : <span className="absolute inset-0 grid place-items-center text-4xl font-black text-[#c8102e]/20" aria-hidden>进口</span>}
                   {(() => {
                     const off = i.options <= 1 && i.originalPrice && i.originalPrice > i.price ? Math.round((1 - i.price / i.originalPrice) * 100) : 0
