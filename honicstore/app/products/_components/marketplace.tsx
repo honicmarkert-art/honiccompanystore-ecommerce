@@ -256,6 +256,8 @@ type ResultsState = {
   relaxed: boolean
   /** where the next page starts (china=mix reads past China items) */
   nextOffset?: number
+  /** China items matching the category / search, placed 2-3 per 10 local items (best-match / popular order) */
+  imports?: Product[]
 }
 const EMPTY_RESULTS: ResultsState = { products: [], sellers: [], seller: null, total: 0, hasMore: false, exact: true, loading: false, error: null, interpretation: null, groups: [], relaxed: false }
 
@@ -402,7 +404,14 @@ function Marketplace() {
         if (!urlSeller && (urlSort === 'relevance' || urlSort === 'popular')) p.set('china', 'mix')
         url = `/api/search?${p}`
       }
-      const res = await fetch(url)
+      // mixed results: the matching China items, once per search (first page)
+      let importsReq: Promise<Product[]> | null = null
+      if (from === 0 && url.includes('china=mix')) {
+        const ip = new URL(url, window.location.origin).searchParams
+        ip.set('china', 'only'); ip.set('limit', '60'); ip.delete('offset'); ip.delete('inStock')
+        importsReq = fetch(`/api/search?${ip}`).then((r) => (r.ok ? r.json() : null)).then((x) => (Array.isArray(x?.products) ? x.products as Product[] : [])).catch(() => [])
+      }
+      const [res, importList] = await Promise.all([fetch(url), importsReq])
       const d = await res.json().catch(() => null)
       if (id !== resultsReq.current) return
       if (!res.ok) throw new Error(d?.error || 'Search failed. Please try again.')
@@ -420,6 +429,7 @@ function Marketplace() {
         groups: Array.isArray(d?.groups) ? d.groups : [],
         relaxed: !!d?.relaxed,
         nextOffset: typeof d?.nextOffset === 'number' ? d.nextOffset : undefined,
+        imports: from === 0 ? (importList || []) : r.imports,
       }))
     } catch (e) {
       if (id !== resultsReq.current) return
@@ -1623,7 +1633,7 @@ function SearchResults({
   const title = seller ? (q ? `“${q}” from ${seller.name}` : seller.name) : q ? (ai ? 'AI search' : `Results for “${q}”`) : category?.name || sortTitle || 'All products'
   const hasFilters = !!(minPrice || maxPrice || inStock || (q && category) || sort !== 'relevance' || seller)
   // best-match / popular order: spread imports out; an explicit sort (price, newest, rating) keeps its order
-  const shown = useMemo(() => (sort === 'relevance' || sort === 'popular' ? mixResults(state.products, textSeed(`${q}|${category?.slug || ''}`), state.hasMore) : state.products), [state.products, sort, q, category, state.hasMore])
+  const shown = useMemo(() => (sort === 'relevance' || sort === 'popular' ? mixResults([...state.products, ...(state.imports || []).filter((x) => !state.products.some((p) => p.id === x.id))], textSeed(`${q}|${category?.slug || ''}`), state.hasMore) : state.products), [state.products, state.imports, sort, q, category, state.hasMore])
 
   return (
     <section className="mx-auto max-w-[1200px] px-3 py-5 sm:px-4 sm:py-8" aria-live="polite">
