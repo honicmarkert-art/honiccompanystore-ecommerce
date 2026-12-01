@@ -5,7 +5,7 @@
  * quantity, buy buttons, save, share, reviews, sticky bar...) in China mode: a shipping card
  * (the journey, air and sea for this product) instead of local delivery, and the import shelf below.
  */
-import { House, MapPin, MessageCircle, Plane, Truck } from 'lucide-react'
+import { House, MapPin, MessageCircle, Plane, Ship, Truck } from 'lucide-react'
 import { quoteFreight, isMeasured, type FreightSettings } from '@/lib/import-freight'
 import { ProductDetailClient } from '@/app/products/[id]/_components/product-detail-client'
 import type { ProductDetail } from '@/app/products/[id]/_components/utils'
@@ -78,6 +78,46 @@ function ShippingCard({ quantity, size, settings, askLink }: { quantity: number;
   )
 }
 
+/** Desktop: the original list (air and sea rows). Shipping from China for this product: the two prices, or how it is priced when the size is not known. */
+function ShippingCardDesk({ quantity, size, settings, askLink }: { quantity: number; size: Size; settings: FreightSettings | null; askLink: string }) {
+  const item = { quantity: Math.max(1, quantity), ...size }
+  const known = !!settings && isMeasured(item)
+  const air = known ? quoteFreight([item], 'air', settings!) : null
+  const sea = known ? quoteFreight([item], 'sea', settings!) : null
+  const row = (icon: React.ReactNode, label: string, price: string, days: string) => (
+    <li className="flex items-center gap-3 py-2">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300">{icon}</span>
+      <span className="min-w-0 flex-1"><b className="block text-sm">{label}</b><span className="text-xs text-neutral-500">{days}</span></span>
+      <b className="shrink-0 text-sm tabular-nums">{price}</b>
+    </li>
+  )
+  return (
+    <section aria-label="Shipping from China" className="mt-4 rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+      <p className="text-sm font-bold">Shipping from China</p>
+      {!settings ? (
+        <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Shipping prices are being updated. Ask us for the price.</p>
+      ) : known && air && sea ? (
+        <>
+          <ul className="mt-1 divide-y divide-neutral-100 dark:divide-neutral-800">
+            {row(<Plane className="h-4 w-4" />, 'By air', tsh(air.tzs), `About ${air.daysMin}–${air.daysMax} days`)}
+            {row(<Ship className="h-4 w-4" />, 'By sea', tsh(sea.tzs), `About ${sea.daysMin}–${sea.daysMax} days`)}
+          </ul>
+          <p className="mt-1 text-xs text-neutral-500">For {item.quantity} {item.quantity === 1 ? 'piece' : 'pieces'}. You choose air or sea at checkout.</p>
+        </>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+            We weigh this item at our warehouse and send you the shipping price; you pay it when it arrives.
+            Air from ${settings.air.tiers[0]?.usd} per kg ({settings.air.daysMin}–{settings.air.daysMax} days), sea from ${settings.sea.tiers[0]?.usd} per CBM ({settings.sea.daysMin}–{settings.sea.daysMax} days).
+          </p>
+          <a href={askLink} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-red-700 hover:underline dark:text-red-300"><MessageCircle className="h-4 w-4" /> Ask the shipping price first</a>
+        </>
+      )}
+      <p className="mt-2 border-t border-neutral-100 pt-2 text-xs text-neutral-500 dark:border-neutral-800">Delivery inside Tanzania is added at checkout, as for other items.</p>
+    </section>
+  )
+}
+
 function ImportShelf({ related }: { related: RelatedItem[] }) {
   if (!related.length) return null
   const items: ShelfItem[] = related.map((r) => ({
@@ -98,7 +138,12 @@ export function ChinaProduct({ product, size, settings, related, askLink }: { pr
       key={product.id}
       initialProduct={product}
       china={{
-        shipping: (quantity) => <ShippingCard quantity={quantity} size={size} settings={settings} askLink={askLink} />,
+        shipping: (quantity) => (
+          <>
+            <div className="lg:hidden"><ShippingCard quantity={quantity} size={size} settings={settings} askLink={askLink} /></div>
+            <div className="hidden lg:block"><ShippingCardDesk quantity={quantity} size={size} settings={settings} askLink={askLink} /></div>
+          </>
+        ),
         related: <ImportShelf related={related} />,
       }}
     />

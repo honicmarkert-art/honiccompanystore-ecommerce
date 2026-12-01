@@ -151,7 +151,7 @@ function seeded(seed: number) {
  * Search / category results in best-match order: same rule as the feed (2-3 imports per 10, never side by
  * side). Imports that don't fit (results that are mostly imports) follow after the local items.
  */
-function mixResults<T extends { id: number; importChina?: boolean; import_china?: boolean }>(list: T[], seed: number): T[] {
+function mixResults<T extends { id: number; importChina?: boolean; import_china?: boolean }>(list: T[], seed: number, hasMore = false): T[] {
   const isImport = (p: T) => !!(p.importChina || p.import_china)
   const local = list.filter((p) => !isImport(p))
   const imports = list.filter(isImport)
@@ -173,7 +173,9 @@ function mixResults<T extends { id: number; importChina?: boolean; import_china?
       if (points.includes(i + 1) && next < imports.length) out.push(imports[next++])
     })
   }
-  return [...out, ...imports.slice(next)] // imports that don't fit follow the local items
+  // imports that don't fit wait for the next page of local items; at the end (or when the results are
+  // nearly all imports) they follow the local items
+  return !hasMore || local.length < 10 ? [...out, ...imports.slice(next)] : out
 }
 const textSeed = (t: string) => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0 }
 
@@ -252,6 +254,8 @@ type ResultsState = {
   interpretation: AiInterpretation | null
   groups: AiGroup[]
   relaxed: boolean
+  /** where the next page starts (china=mix reads past China items) */
+  nextOffset?: number
 }
 const EMPTY_RESULTS: ResultsState = { products: [], sellers: [], seller: null, total: 0, hasMore: false, exact: true, loading: false, error: null, interpretation: null, groups: [], relaxed: false }
 
@@ -394,6 +398,8 @@ function Marketplace() {
         if (urlMax) p.set('maxPrice', urlMax)
         if (urlStock) p.set('inStock', '1')
         if (urlSeller) p.set('seller', urlSeller)
+        // best-match / popular: full pages of local items plus the China items passed on the way (mixed 2-3 per 10 below)
+        if (!urlSeller && (urlSort === 'relevance' || urlSort === 'popular')) p.set('china', 'mix')
         url = `/api/search?${p}`
       }
       const res = await fetch(url)
@@ -413,6 +419,7 @@ function Marketplace() {
         interpretation: d?.interpretation || null,
         groups: Array.isArray(d?.groups) ? d.groups : [],
         relaxed: !!d?.relaxed,
+        nextOffset: typeof d?.nextOffset === 'number' ? d.nextOffset : undefined,
       }))
     } catch (e) {
       if (id !== resultsReq.current) return
@@ -758,7 +765,7 @@ function Marketplace() {
           inStock={urlStock}
           state={results}
           onParams={setParams}
-          onLoadMore={() => loadResults(results.products.length)}
+          onLoadMore={() => loadResults(results.nextOffset ?? results.products.length)}
           onTryAi={() => router.push(`/products?search=${encodeURIComponent(urlQ)}&mode=ai`)}
           formatPrice={formatPrice}
           onOpen={openProduct}
@@ -1616,7 +1623,7 @@ function SearchResults({
   const title = seller ? (q ? `“${q}” from ${seller.name}` : seller.name) : q ? (ai ? 'AI search' : `Results for “${q}”`) : category?.name || sortTitle || 'All products'
   const hasFilters = !!(minPrice || maxPrice || inStock || (q && category) || sort !== 'relevance' || seller)
   // best-match / popular order: spread imports out; an explicit sort (price, newest, rating) keeps its order
-  const shown = useMemo(() => (sort === 'relevance' || sort === 'popular' ? mixResults(state.products, textSeed(`${q}|${category?.slug || ''}`)) : state.products), [state.products, sort, q, category])
+  const shown = useMemo(() => (sort === 'relevance' || sort === 'popular' ? mixResults(state.products, textSeed(`${q}|${category?.slug || ''}`), state.hasMore) : state.products), [state.products, sort, q, category, state.hasMore])
 
   return (
     <section className="mx-auto max-w-[1200px] px-3 py-5 sm:px-4 sm:py-8" aria-live="polite">

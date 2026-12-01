@@ -19,6 +19,7 @@ async function withImportDays<T extends { products: unknown[] }>(r: T): Promise<
  *  - seller=<id>: only that seller's products (q then searches within them)
  *  - otherwise, on the first page, `sellers` lists sellers whose business name matches q
  *  - china=only: items imported from China; china=exclude: leave them out (the feed mixes a few in itself)
+ *  - china=mix: a full page of regular items plus the China items passed on the way (results pages mix them)
  */
 export const dynamic = 'force-dynamic'
 
@@ -44,11 +45,15 @@ export async function GET(request: NextRequest) {
     if (seller && !isSellerId(seller)) return NextResponse.json({ error: 'Unknown seller', products: [], total: 0, hasMore: false }, { status: 400 })
     // china=exclude (marketplace feed): keep reading until the page is full of regular items, and say
     // where the next page starts (China items can fill whole pages of the ranking)
-    if (sp.get('china') === 'exclude' && !seller) {
+    // china=mix (category / search results): the same full page of regular items, plus the China items
+    // passed on the way (none skipped), so the page can place 2-3 of them in every 10 regular ones
+    const chinaMode = sp.get('china')
+    if ((chinaMode === 'exclude' || chinaMode === 'mix') && !seller) {
       const want = Math.min(Math.max(params.limit, 1), 60)
       const got: Awaited<ReturnType<typeof searchProducts>>['products'] = []
+      const imports: typeof got = []
       let next = Math.max(params.offset, 0), total = 0, more = true
-      for (let round = 0; round < 8 && got.length < want && more; round++) {
+      for (let round = 0; round < 8 && got.length < want && imports.length < want * 2 && more; round++) {
         const r = await searchProducts({ ...params, offset: next, limit: 60 })
         total = r.total
         if (!r.products.length) { more = false; break }
@@ -56,11 +61,14 @@ export async function GET(request: NextRequest) {
           next++
           const item = p as { import_china?: boolean; importChina?: boolean }
           if (!(item.import_china || item.importChina)) got.push(p)
-          if (got.length >= want) break
+          else if (chinaMode === 'mix') imports.push(p)
+          if (got.length >= want || imports.length >= want * 2) break
         }
         more = next < total
       }
-      return NextResponse.json({ products: got, total, hasMore: more, nextOffset: next, exact: true }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } })
+      const sellers = chinaMode === 'mix' && params.offset === 0 && params.q.trim().length >= 3 ? await findSellers(params.q).catch(() => []) : undefined
+      const body = { products: chinaMode === 'mix' ? [...got, ...imports] : got, total, hasMore: more, nextOffset: next, exact: true, ...(sellers ? { sellers } : {}) }
+      return NextResponse.json(chinaMode === 'mix' ? await withImportDays(body) : body, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } })
     }
     const result = seller
       ? await sellerProducts({ ...params, sellerId: seller })
