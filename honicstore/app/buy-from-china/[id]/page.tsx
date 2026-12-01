@@ -60,7 +60,7 @@ export default async function ChinaProductPage({ params }: Props) {
   const related: RelatedItem[] = (others || [])
     .map((o) => ({ id: Number(o.id), name: String(o.name || ''), price: Number(o.price) || 0, originalPrice: Number(o.original_price) > Number(o.price) ? Number(o.original_price) : null, image: typeof o.image === 'string' && o.image.startsWith('https://') ? o.image : null, sameCategory: !!raw.category && o.category === raw.category, sold: Number(o.sold_count) || 0 }))
     .sort((a, b) => Number(b.sameCategory) - Number(a.sameCategory) || b.sold - a.sold)
-    .slice(0, 10)
+    .slice(0, 24)
 
   const url = `${site}/buy-from-china/${product.id}`
   const jsonLd = {

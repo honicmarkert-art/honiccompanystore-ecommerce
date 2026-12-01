@@ -311,70 +311,58 @@ export function ProductDetailClient({ initialProduct, categorySlug = null, retur
   const sellerLogo = supplier && isUsableImage(supplier.companyLogo) ? supplier.companyLogo : (supplier && !supplier.companyName && isUsableImage(companyLogo) ? companyLogo : null)
   const isOfficial = !!supplier && !supplier.companyName
   const sellerStats = supplier ? [
-    supplier.rating ? { key: 'rating', value: <span className="inline-flex items-center gap-1">{supplier.rating.toFixed(1)}<Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /></span>, label: supplier.reviewCount ? `${supplier.reviewCount} reviews` : 'Rating' } : null,
-    supplier.productCount ? { key: 'products', value: supplier.productCount.toLocaleString(), label: 'Products' } : null,
-    supplier.region ? { key: 'region', value: <span className="inline-flex max-w-full items-center gap-1"><MapPin className="h-3.5 w-3.5 shrink-0 text-orange-500" /><span className="truncate">{supplier.region}</span></span>, label: 'Ships from' } : null,
-  ].filter(Boolean) as { key: string; value: React.ReactNode; label: string }[] : []
-  // "Seller pass": identity on one side, stats on the other, joined by a perforated tear line.
-  // Lays out side by side when the card is wide enough (container query), stacked when narrow.
+    supplier.rating ? { key: 'rating', icon: <Star className="h-4 w-4 fill-amber-400 text-amber-400" />, value: supplier.rating.toFixed(1), label: supplier.reviewCount ? `${supplier.reviewCount} reviews` : 'Rating' } : null,
+    supplier.productCount ? { key: 'products', icon: <Package className="h-4 w-4 text-orange-500" />, value: supplier.productCount.toLocaleString(), label: 'Products' } : null,
+    supplier.region ? { key: 'region', icon: <MapPin className="h-4 w-4 text-rose-500" />, value: supplier.region, label: 'Ships from' } : null,
+  ].filter(Boolean) as { key: string; icon: React.ReactNode; value: string; label: string }[] : []
+  // Seller card: dark name band (logo, name, badge) over a row of stats.
   const supplierCard = (
-    <section aria-label="Seller" className="[container-type:inline-size]">
-      <div className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-orange-50 via-white to-white ring-1 ring-neutral-200 dark:from-orange-500/10 dark:via-neutral-900 dark:to-neutral-900 dark:ring-neutral-800 [@container(min-width:540px)]:flex-row [@container(min-width:540px)]:items-stretch">
-        {/* soft glow + dot texture */}
-        <span aria-hidden className="pointer-events-none absolute -left-10 -top-12 h-36 w-36 rounded-full bg-orange-300/30 blur-3xl dark:bg-orange-500/20" />
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-60 [background-image:radial-gradient(theme(colors.neutral.300)_1px,transparent_1px)] [background-size:12px_12px] [mask-image:linear-gradient(to_left,black,transparent)] dark:[background-image:radial-gradient(theme(colors.neutral.700)_1px,transparent_1px)]" />
-
-        <div className="relative flex min-w-0 flex-1 items-center gap-3.5 p-4">
-          {supplier ? (
-            <>
-              <span className="relative shrink-0 rounded-2xl bg-gradient-to-br from-orange-400 via-orange-500 to-rose-500 p-[2px] shadow-lg shadow-orange-500/20">
-                <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-[14px] bg-white text-lg font-black text-orange-600 dark:bg-neutral-900">
-                  {sellerLogo
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={sellerLogo} alt="" className="h-full w-full object-contain p-1" loading="lazy" />
-                    : (sellerName || 'H').trim().charAt(0).toUpperCase()}
-                </span>
-                {(supplier.isVerified || isOfficial) && (
-                  <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-white shadow ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-700">
-                    <BadgeCheck className="h-4 w-4 text-sky-500" aria-label="Verified" />
-                  </span>
-                )}
-              </span>
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-orange-600/80 dark:text-orange-400/80">Sold by</p>
-                <p className="truncate text-[15px] font-extrabold leading-snug text-neutral-950 dark:text-white">{sellerName}</p>
-                {(isOfficial || supplier.isVerified) && (
-                  <span className={`mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${isOfficial ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950' : 'bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300'}`}>
-                    <span className={`h-1.5 w-1.5 rounded-full ${isOfficial ? 'bg-orange-400' : 'bg-sky-500'}`} />
-                    {isOfficial ? 'Official store' : 'Verified seller'}
-                  </span>
-                )}
-                {supplier.detailSentence && <p className="mt-1 line-clamp-1 text-xs text-neutral-500">{supplier.detailSentence}</p>}
-              </div>
-            </>
-          ) : (
-            <><div className="h-[52px] w-[52px] animate-pulse rounded-2xl bg-neutral-100 dark:bg-neutral-800" /><div className="flex-1 space-y-2"><div className="h-2.5 w-16 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800" /><div className="h-3.5 w-2/3 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800" /></div></>
-          )}
-        </div>
-
-        {sellerStats.length > 0 && (
+    <section aria-label="Seller" className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-800">
+      <div className="relative flex items-center gap-3 overflow-hidden bg-neutral-950 px-4 py-3.5 text-white">
+        <span aria-hidden className="pointer-events-none absolute -left-8 -top-10 h-32 w-32 rounded-full bg-orange-500/40 blur-3xl" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-12 right-6 h-28 w-28 rounded-full bg-rose-500/25 blur-3xl" />
+        {supplier ? (
           <>
-            {/* tear line with ticket notches: horizontal when stacked, vertical when side by side */}
-            <div aria-hidden className="relative mx-4 border-t-2 border-dashed border-neutral-200 dark:border-neutral-700 [@container(min-width:540px)]:mx-0 [@container(min-width:540px)]:my-4 [@container(min-width:540px)]:border-l-2 [@container(min-width:540px)]:border-t-0">
-              <span className="absolute -left-[26px] -top-[9px] h-4 w-4 rounded-full bg-white ring-1 ring-neutral-200 dark:bg-neutral-950 dark:ring-neutral-800 [@container(min-width:540px)]:-left-[9px] [@container(min-width:540px)]:-top-[26px]" />
-              <span className="absolute -right-[26px] -top-[9px] h-4 w-4 rounded-full bg-white ring-1 ring-neutral-200 dark:bg-neutral-950 dark:ring-neutral-800 [@container(min-width:540px)]:-bottom-[26px] [@container(min-width:540px)]:-left-[9px] [@container(min-width:540px)]:right-auto [@container(min-width:540px)]:top-auto" />
+            <span className="relative shrink-0">
+              <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-2xl bg-white text-lg font-black text-orange-600 ring-2 ring-orange-400/70">
+                {sellerLogo
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={sellerLogo} alt="" className="h-full w-full object-contain p-1" loading="lazy" />
+                  : (sellerName || 'H').trim().charAt(0).toUpperCase()}
+              </span>
+              {(supplier.isVerified || isOfficial) && (
+                <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-white shadow">
+                  <BadgeCheck className="h-4 w-4 text-sky-500" aria-label="Verified" />
+                </span>
+              )}
+            </span>
+            <div className="relative min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-orange-300">Sold by</p>
+              <p className="truncate text-[15px] font-extrabold leading-snug">{sellerName}</p>
+              {supplier.detailSentence && <p className="line-clamp-1 text-xs text-white/60">{supplier.detailSentence}</p>}
             </div>
-            <dl className="relative grid grid-flow-col auto-cols-fr divide-x divide-neutral-200/80 px-1 py-3 dark:divide-neutral-800 [@container(min-width:540px)]:flex [@container(min-width:540px)]:items-center [@container(min-width:540px)]:py-0 [@container(min-width:540px)]:pl-1 [@container(min-width:540px)]:pr-3">
-              {sellerStats.map((st) => (
-                <div key={st.key} className="flex min-w-0 flex-col items-center px-1 text-center [@container(min-width:540px)]:max-w-[9.5rem] [@container(min-width:540px)]:px-3">
-                  <dt className="order-last mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">{st.label}</dt>
-                  <dd className="max-w-full truncate text-[13px] font-extrabold [@container(min-width:540px)]:text-sm text-neutral-950 dark:text-white">{st.value}</dd>
-                </div>
-              ))}
-            </dl>
+            {(isOfficial || supplier.isVerified) && (
+              <span className={`relative inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide ring-1 ${isOfficial ? 'bg-orange-500 text-white ring-orange-400' : 'bg-sky-500/15 text-sky-200 ring-sky-400/40'}`}>
+                <BadgeCheck className="h-3 w-3" />
+                {isOfficial ? 'Official' : 'Verified'}
+              </span>
+            )}
           </>
+        ) : (
+          <><div className="h-12 w-12 animate-pulse rounded-2xl bg-white/10" /><div className="flex-1 space-y-2"><div className="h-2.5 w-16 animate-pulse rounded bg-white/10" /><div className="h-3.5 w-2/3 animate-pulse rounded bg-white/10" /></div></>
         )}
       </div>
+      {sellerStats.length > 0 && (
+        <dl className="grid grid-flow-col auto-cols-fr divide-x divide-neutral-100 dark:divide-neutral-800">
+          {sellerStats.map((st) => (
+            <div key={st.key} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 px-2 py-3">
+              <span className="row-span-2 grid h-8 w-8 place-items-center rounded-full bg-neutral-50 dark:bg-neutral-800">{st.icon}</span>
+              <dt className="col-start-2 row-start-2 truncate text-[10.5px] text-neutral-500">{st.label}</dt>
+              <dd className="col-start-2 row-start-1 truncate text-[13px] font-extrabold leading-tight text-neutral-950 dark:text-white">{st.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
   )
 
@@ -451,55 +439,67 @@ export function ProductDetailClient({ initialProduct, categorySlug = null, retur
               {product.sku && !/^taobao/i.test(product.sku) && <span className="text-neutral-400">SKU {product.sku}</span>}
             </div>
 
-            <h1 className="mt-2 text-2xl font-black leading-tight tracking-tight sm:text-3xl">{product.name}</h1>
+            <h1 className="mt-2 text-xl font-black leading-tight tracking-tight sm:text-3xl">{product.name}</h1>
 
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-600 dark:text-neutral-400">
-              {(product.reviews || 0) > 0 ? (
-                <a href="#details" className="-my-2 flex items-center gap-1 py-2 hover:text-orange-600">
-                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                  <span className="font-semibold text-neutral-900 dark:text-white">{Number(product.rating || 0).toFixed(1)}</span>
-                  <span>({product.reviews} {product.reviews === 1 ? 'review' : 'reviews'})</span>
-                </a>
-              ) : (
-                <a href="#details" className="-my-2 flex items-center gap-1 py-2 hover:text-orange-600">
-                  <Star className="h-4 w-4 text-neutral-300" /> No reviews yet
-                </a>
-              )}
-              {sold && sold.soldCount > 0 && <span className="flex items-center gap-1"><Package className="h-4 w-4" />{sold.soldCount} sold</span>}
-              {typeof product.views === 'number' && product.views >= 100 && <span className="flex items-center gap-1"><Eye className="h-4 w-4" />{product.views.toLocaleString()} views</span>}
-            </div>
-
-            {/* Price card */}
-            <div className="mt-5 rounded-3xl bg-gradient-to-br from-orange-50 to-rose-50 p-4 ring-1 ring-orange-100 dark:from-orange-950/30 dark:to-rose-950/20 dark:ring-orange-900/40 sm:p-5">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="text-3xl font-black tracking-tight text-neutral-950 dark:text-white sm:text-4xl">{formatPrice(price)}</span>
+            {/* Price card: price band on top, rating / sold / stock strip below */}
+            <section aria-label="Price" className="mt-4 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-800">
+              <div className={`relative overflow-hidden bg-gradient-to-br px-4 pb-4 pt-3.5 text-white sm:px-5 ${china ? 'from-red-600 via-rose-600 to-orange-500' : 'from-orange-500 via-orange-600 to-rose-600'}`}>
+                <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/20 blur-2xl" />
+                <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-30 [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:10px_10px] [mask-image:linear-gradient(to_left,black,transparent)]" />
+                <div className="relative flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-white/80">{china ? 'Import price · per piece' : discount > 0 ? 'Deal price' : 'Price'}</p>
+                    <p className="mt-1 text-[32px] font-black leading-none tracking-tight tabular-nums sm:text-4xl">{formatPrice(price)}</p>
                     {discount > 0 && (
-                      <>
-                        <span className="text-base text-neutral-400 line-through">{formatPrice(originalPrice)}</span>
-                        <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">Save {formatPrice(originalPrice - price)}</span>
-                      </>
+                      <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                        <s className="text-white/70">{formatPrice(originalPrice)}</s>
+                        <span className="rounded-full bg-white px-2 py-0.5 text-xs font-black text-rose-600">-{discount}%</span>
+                        <span className="text-xs font-semibold">You save {formatPrice(originalPrice - price)}</span>
+                      </p>
                     )}
+                    {minQty > 1 && <p className="mt-1.5 text-xs text-white/85">Minimum order: {minQty} pieces</p>}
                   </div>
-                  {minQty > 1 && <p className="mt-1 text-xs text-neutral-600">Minimum order: {minQty} pieces</p>}
+                  <button
+                    onClick={openAlert}
+                    aria-pressed={hasAlert}
+                    className={`flex shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2.5 py-2 text-[10px] font-bold ring-1 transition-colors ${hasAlert ? 'bg-white text-orange-600 ring-white' : 'bg-white/15 text-white ring-white/30 hover:bg-white/25'}`}
+                  >
+                    <Bell className="h-4 w-4" /> {hasAlert ? 'Alert set' : 'Price alert'}
+                  </button>
                 </div>
-                <button onClick={openAlert} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition-colors ${hasAlert ? 'bg-orange-500 text-white ring-orange-500' : 'bg-white text-neutral-700 ring-neutral-200 hover:ring-orange-400 dark:bg-neutral-900 dark:text-neutral-200 dark:ring-neutral-700'}`}>
-                  <Bell className="h-3.5 w-3.5" /> {hasAlert ? 'Alert set' : 'Price alert'}
-                </button>
               </div>
-            </div>
+              <div className="grid grid-flow-col auto-cols-fr divide-x divide-neutral-100 text-center dark:divide-neutral-800">
+                <a href="#details" className="flex min-w-0 flex-col items-center px-1 py-2.5 hover:bg-neutral-50 dark:hover:bg-neutral-800/60">
+                  <span className="flex items-center gap-1 text-sm font-extrabold">
+                    <Star className={`h-3.5 w-3.5 ${(product.reviews || 0) > 0 ? 'fill-amber-400 text-amber-400' : 'text-neutral-300'}`} />
+                    {(product.reviews || 0) > 0 ? Number(product.rating || 0).toFixed(1) : '–'}
+                  </span>
+                  <span className="block text-[10.5px] text-neutral-500">{(product.reviews || 0) > 0 ? `${product.reviews} ${product.reviews === 1 ? 'review' : 'reviews'}` : 'No reviews yet'}</span>
+                </a>
+                {sold && sold.soldCount > 0 && (
+                  <div className="flex min-w-0 flex-col items-center px-1 py-2.5">
+                    <span className="flex items-center gap-1 text-sm font-extrabold"><Package className="h-3.5 w-3.5 text-orange-500" />{sold.soldCount.toLocaleString()}</span>
+                    <span className="block text-[10.5px] text-neutral-500">sold</span>
+                  </div>
+                )}
+                {typeof product.views === 'number' && product.views >= 100 && (
+                  <div className="flex min-w-0 flex-col items-center px-1 py-2.5">
+                    <span className="flex items-center gap-1 text-sm font-extrabold"><Eye className="h-3.5 w-3.5 text-sky-500" />{product.views.toLocaleString()}</span>
+                    <span className="block text-[10.5px] text-neutral-500">views</span>
+                  </div>
+                )}
+                <div className="flex min-w-0 flex-col items-center px-1 py-2.5">
+                  <span className={`flex items-center gap-1.5 text-sm font-extrabold ${!inStock ? 'text-red-600' : availableStock <= 5 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                    <span className={`h-2 w-2 rounded-full ${!inStock ? 'bg-red-500' : availableStock <= 5 ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+                    {inStock ? availableStock.toLocaleString() : 0}
+                  </span>
+                  <span className="block text-[10.5px] text-neutral-500">{!inStock ? 'Out of stock' : availableStock <= 5 ? 'Only a few left' : 'In stock'}</span>
+                </div>
+              </div>
+            </section>
 
             {/* Status chips */}
-            <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium sm:text-sm">
-              {inStock ? (
-                <span className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 ${availableStock <= 5 ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300'}`}>
-                  <span className={`h-2 w-2 rounded-full ${availableStock <= 5 ? 'bg-amber-500' : 'bg-emerald-500'}`} />
-                  {availableStock <= 5 ? `Only ${availableStock} left` : `In stock (${availableStock})`}
-                </span>
-              ) : (
-                <span className="flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-red-700 dark:bg-red-900/20 dark:text-red-300"><span className="h-2 w-2 rounded-full bg-red-500" />Out of stock</span>
-              )}
+            <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium sm:text-sm">
               {product.freeDelivery && <span className="flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 dark:bg-neutral-800"><Truck className="h-4 w-4 text-emerald-600" />Free delivery</span>}
               {product.sameDayDelivery && <span className="flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 dark:bg-neutral-800"><Zap className="h-4 w-4 text-orange-500" />Same-day delivery</span>}
               <Link href="/support/returns-refunds" className="flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 hover:bg-neutral-200 dark:bg-neutral-800"><RotateCcw className="h-4 w-4" />{returnDays}-{returnUnit === 'days' ? 'day' : returnUnit} returns</Link>
