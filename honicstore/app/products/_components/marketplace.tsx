@@ -1790,7 +1790,7 @@ function SearchResults({
             )
           })}
         </div>
-      ) : state.products.length > 0 ? (
+      ) : shown.length > 0 ? (
         <ProductGrid products={shown} formatPrice={formatPrice} onOpen={onOpen} onAdd={onAdd} cart={cart} />
       ) : null}
 
@@ -1803,16 +1803,16 @@ function SearchResults({
         </div>
       )}
 
-      {!state.loading && state.hasMore && state.products.length > 0 && (
+      {!state.loading && state.hasMore && shown.length > 0 && (
         <div className="mt-8 text-center">
           <button onClick={onLoadMore} className="w-full rounded-xl border-2 border-orange-500 bg-white px-8 py-3 text-sm font-bold hover:bg-orange-500 hover:text-white sm:w-auto">
-            Load more ({state.total - state.products.length} more)
+            Load more ({Math.max(0, state.total - shown.length)} more)
           </button>
         </div>
       )}
 
       {/* Empty category: nothing listed yet (not a spelling problem) */}
-      {!state.loading && !state.error && state.products.length === 0 && !q && category && !hasFilters && (
+      {!state.loading && !state.error && shown.length === 0 && !q && category && !hasFilters && (
         <div className="mx-auto max-w-md rounded-3xl bg-neutral-50 px-6 py-12 text-center">
           <ShoppingBag className="mx-auto h-10 w-10 text-neutral-300" />
           <p className="mt-3 font-bold">Nothing in {category.name} yet.</p>
@@ -1825,7 +1825,7 @@ function SearchResults({
       )}
 
       {/* Empty state */}
-      {!state.loading && !state.error && state.products.length === 0 && !(!q && category && !hasFilters) && (
+      {!state.loading && !state.error && shown.length === 0 && !(!q && category && !hasFilters) && (
         <div className="mx-auto max-w-md rounded-3xl bg-neutral-50 px-6 py-12 text-center">
           <Search className="mx-auto h-10 w-10 text-neutral-300" />
           <p className="mt-3 font-bold">No products found{q ? ` for “${q}”` : ''}.</p>
