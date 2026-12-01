@@ -8,6 +8,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { HomeSearch } from '@/components/home/home-search'
 import { CategoryIcon } from '@/components/home/category-icon'
 import { DepartmentHexRow } from '@/components/home/department-hex-row'
+import { PromoBanner } from '@/components/promo/promo-ads'
 import { ProductTile, productHref } from '@/components/home/product-tile'
 import { getHomeData } from '@/lib/home-data'
 import { optimizedImg } from '@/lib/image-optimize'
@@ -132,6 +133,9 @@ export default async function HomePage() {
             )}
           </section>
         )}
+
+        {/* ---------- offers banner (Admin -> Ads & banners, "Home page banner") ---------- */}
+        <PromoBanner placement="hero" />
 
         {/* ---------- official Honic store ---------- */}
         {official && popular.length > 0 && (

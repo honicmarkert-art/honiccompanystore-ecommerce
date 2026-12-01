@@ -128,7 +128,7 @@ function CartPageContent() {
   const [promoOpen, setPromoOpen] = useState(false)
   const [promoError, setPromoError] = useState("")
   const [applyingPromo, setApplyingPromo] = useState(false)
-  const [promotion, setPromotion] = useState<{ code: string; name: string; discountAmount: number; forSubtotal: number } | null>(null)
+  const [promotion, setPromotion] = useState<{ code: string; name: string; discountAmount: number; forSubtotal: number; freeShipping?: boolean } | null>(null)
   const promoValid = !!promotion && promotion.forSubtotal === selectedSubtotal
   const discount = promoValid ? promotion!.discountAmount : 0
   const total = Math.max(0, selectedSubtotal - discount)
@@ -231,9 +231,9 @@ function CartPageContent() {
       })
       const result = await res.json()
       if (result.success) {
-        setPromotion({ code: result.promotion.code, name: result.promotion.name, discountAmount: result.promotion.discountAmount, forSubtotal: selectedSubtotal })
+        setPromotion({ code: result.promotion.code, name: result.promotion.name, discountAmount: result.promotion.discountAmount, forSubtotal: selectedSubtotal, freeShipping: !!result.promotion.freeShipping })
         setPromoCode("")
-        toast({ title: "Code applied", description: `${result.promotion.name}: −${formatPrice(result.promotion.discountAmount)}` })
+        toast({ title: "Code applied", description: `${result.promotion.name}: ${[result.promotion.discountAmount > 0 ? `−${formatPrice(result.promotion.discountAmount)}` : "", result.promotion.freeShipping ? "free delivery (applied at checkout)" : ""].filter(Boolean).join(" + ")}` })
       } else {
         setPromoError(result.error || "This code isn't valid.")
       }
@@ -253,7 +253,7 @@ function CartPageContent() {
     try { 
       if (selectedIds.every((id) => typeof id === "number" && id > 0)) sessionStorage.setItem("selected_cart_items", JSON.stringify(selectedIds))
       if (promoValid && promotion) {
-        sessionStorage.setItem("applied_promotion", JSON.stringify({ code: promotion.code, discountAmount: promotion.discountAmount, name: promotion.name }))
+        sessionStorage.setItem("applied_promotion", JSON.stringify({ code: promotion.code, discountAmount: promotion.discountAmount, name: promotion.name, freeShipping: !!promotion.freeShipping }))
       } else {
         sessionStorage.removeItem("applied_promotion")
       }

@@ -21,7 +21,7 @@
  *                    floating help rail
  */
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
@@ -35,6 +35,7 @@ import { useCart } from '@/hooks/use-cart'
 import { useWishlist } from '@/hooks/use-wishlist'
 import { seededRandom, spreadPaged } from '@/lib/spread'
 import { isPopular, soldLabel } from '@/lib/product-badges'
+import { FeedAdCard, usePromoAds } from '@/components/promo/promo-ads'
 import { useToast } from '@/hooks/use-toast'
 import { usePublicCompanyContext } from '@/contexts/public-company-context'
 import { checkProductStock } from '@/utils/stock-validation'
@@ -900,7 +901,7 @@ function Marketplace() {
           {/* quick filter by category present in the loaded products */}
           <CategoryFilter products={products} active={activeChip} onChange={setActiveChip} />
 
-          <ProductGrid products={shownProducts} formatPrice={formatPrice} onOpen={openProduct} onAdd={addToCart} cart={cartQty} />
+          <ProductGrid products={shownProducts} formatPrice={formatPrice} onOpen={openProduct} onAdd={addToCart} cart={cartQty} withAds />
 
           {loadingProducts && (
             <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
@@ -1185,10 +1186,18 @@ function CategoryFilter({ products, active, onChange }: { products: Product[]; a
   )
 }
 
-function ProductGrid({ products, formatPrice, onOpen, onAdd, cart }: { products: Product[]; formatPrice: FormatPrice; onOpen: (p: Product) => void; onAdd: AddToCart; cart: CartQty }) {
+function ProductGrid({ products, formatPrice, onOpen, onAdd, cart, withAds = false }: { products: Product[]; formatPrice: FormatPrice; onOpen: (p: Product) => void; onAdd: AddToCart; cart: CartQty; withAds?: boolean }) {
+  // the main feed shows an offer card from Ads & banners ("Inside product lists") after every 12 products
+  const ads = usePromoAds('feed')
+  const feedAds = withAds ? ads : []
   return (
     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-      {products.map(p => <ProductCard key={p.id} p={p} formatPrice={formatPrice} onOpen={onOpen} onAdd={onAdd} qty={cart.of(p)} onQty={cart.set} saved={cart.saved(p)} onSave={cart.toggleSave} />)}
+      {products.map((p, i) => (
+        <Fragment key={p.id}>
+          <ProductCard p={p} formatPrice={formatPrice} onOpen={onOpen} onAdd={onAdd} qty={cart.of(p)} onQty={cart.set} saved={cart.saved(p)} onSave={cart.toggleSave} />
+          {feedAds.length > 0 && (i + 1) % 12 === 0 && <FeedAdCard ad={feedAds[((i + 1) / 12 - 1) % feedAds.length]} />}
+        </Fragment>
+      ))}
     </div>
   )
 }

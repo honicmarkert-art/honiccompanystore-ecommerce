@@ -15,6 +15,7 @@ import { SharedDataCacheProvider } from '@/contexts/shared-data-cache'
 import { OptimizedPageWrapper, ScrollRestoration } from '@/components/optimized-page-transition'
 import { Toaster } from '@/components/ui/toaster'
 import { MobileTabBar } from '@/components/mobile-tab-bar'
+import { PromoBar, PromoPopup } from '@/components/promo/promo-ads'
 import { RouteProgress } from '@/components/route-progress'
 import { LensRoot } from '@/components/image-search/lens'
 import { HydrationFix } from '@/components/hydration-fix'
@@ -227,9 +228,11 @@ export default function RootLayout({
                       <CompanyProvider>
                         <PublicCompanyProvider>
                         <ScrollRestoration />
+                        <PromoBar />
                         <OptimizedPageWrapper>
                           {children}
                         </OptimizedPageWrapper>
+                        <PromoPopup />
                         <MobileTabBar />
                         <RouteProgress />
                         <LensRoot />

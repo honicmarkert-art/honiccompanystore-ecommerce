@@ -182,12 +182,12 @@ function readSelection(cart: CartItem[]): { items: CartItem[]; buyNow: boolean }
   return { items: selectedIds.length > 0 ? cart.filter((i) => selectedIds.includes(i.productId)) : cart, buyNow: false }
 }
 
-function readPromotion(): { code: string; discountAmount: number; name?: string } | null {
+function readPromotion(): { code: string; discountAmount: number; name?: string; freeShipping?: boolean } | null {
   if (typeof window === "undefined") return null
   try {
     const parsed = JSON.parse(safeSessionStorage.getItem("applied_promotion") || "null")
     if (parsed && typeof parsed.code === "string" && typeof parsed.discountAmount === "number" && parsed.discountAmount >= 0) {
-      return { code: parsed.code, discountAmount: parsed.discountAmount, name: typeof parsed.name === "string" ? parsed.name : undefined }
+      return { code: parsed.code, discountAmount: parsed.discountAmount, name: typeof parsed.name === "string" ? parsed.name : undefined, freeShipping: parsed.freeShipping === true }
       }
     } catch {}
   return null
@@ -335,7 +335,8 @@ function CheckoutPageContent() {
   const displaySubtotal = shippingEstimate?.subtotal ?? selectedSubtotal
   const shippingFee = deliveryOption === "pickup" || deferShippingFee ? 0 : (shippingEstimate?.shipping ?? fallbackShippingFee)
   const shippingFeeLoading = !deferShippingFee && shippingEstimateLoading && deliveryOption === "shipping"
-  const promotionDiscount = appliedPromotion ? appliedPromotion.discountAmount : 0
+  // a free-shipping coupon also takes the delivery charge off (China freight is not included)
+  const promotionDiscount = appliedPromotion ? appliedPromotion.discountAmount + (appliedPromotion.freeShipping ? shippingFee : 0) : 0
   const hasChina = (freight?.chinaItems ?? 0) > 0
   const chinaFreight = hasChina ? (freightMode === "air" ? freight!.air : freight!.sea) : null
   const importFreight = chinaFreight?.tzs || 0

@@ -1,3 +1,4 @@
+import { computePromotion, type PromoProduct } from '@/lib/promotion-calc'
 import { NextRequest, NextResponse } from 'next/server'
 import { generateOrderIds, formatPickupId } from '@/lib/order-ids'
 import { logger } from '@/lib/logger'
@@ -480,81 +481,13 @@ export async function POST(request: NextRequest) {
           )
         }
 
-        // Filter products that belong to the promotion's supplier using already-fetched products
-        const supplierProductIds = products
-          .filter((p: any) => p.supplier_id === promotion.supplier_id || p.user_id === promotion.supplier_id)
-          .map((p: any) => p.id)
-
-        // Check if order contains any products from the promotion's supplier
-        if (supplierProductIds.length === 0) {
-          logSecurityEvent('PROMOTION_SUPPLIER_MISMATCH', {
-            endpoint: '/api/orders',
-            code: promotionCode,
-            promotionSupplierId: promotion.supplier_id
-          }, request)
-          return NextResponse.json(
-            { error: 'Promotion code does not apply to items in your order' },
-            { status: 400 }
-          )
+        // same rules as the cart preview (lib/promotion-calc.ts), with database prices and the real delivery fee
+        const promo = computePromotion(promotion, products as PromoProduct[], validatedItems.map((it: any) => ({ product_id: Number(it.product_id), total_price: Number(it.total_price) || 0 })), serverShippingFee)
+        if (!promo.ok) {
+          logSecurityEvent('PROMOTION_NOT_APPLICABLE', { endpoint: '/api/orders', code: promotionCode, reason: promo.error }, request)
+          return NextResponse.json({ error: promo.error, ...(promo.minPurchase ? { minPurchase: promo.minPurchase } : {}) }, { status: 400 })
         }
-
-        // Check if promotion applies to specific products
-        if (!promotion.applies_to_all_products && promotion.product_ids && promotion.product_ids.length > 0) {
-          const hasApplicableProduct = supplierProductIds.some((id: number) => 
-            promotion.product_ids.includes(String(id))
-          )
-          
-          if (!hasApplicableProduct) {
-            logSecurityEvent('PROMOTION_PRODUCT_MISMATCH', {
-              endpoint: '/api/orders',
-              code: promotionCode
-            }, request)
-            return NextResponse.json(
-              { error: 'Promotion code does not apply to items in your order' },
-              { status: 400 }
-            )
-          }
-        }
-
-        // Calculate subtotal only for products from the promotion's supplier
-        const supplierOrderItems = validatedItems.filter(item => 
-          supplierProductIds.includes(item.product_id)
-        )
-
-        const supplierSubtotal = supplierOrderItems.reduce((sum: number, item: any) => {
-          return sum + item.total_price
-        }, 0)
-
-        // Check minimum purchase amount
-        if (promotion.min_purchase_amount && supplierSubtotal < promotion.min_purchase_amount) {
-          logSecurityEvent('PROMOTION_MIN_PURCHASE_NOT_MET', {
-            endpoint: '/api/orders',
-            code: promotionCode,
-            supplierSubtotal: supplierSubtotal,
-            minPurchase: promotion.min_purchase_amount
-          }, request)
-          return NextResponse.json(
-            { 
-              error: `Minimum purchase of ${promotion.min_purchase_amount} TZS required for this promotion`,
-              minPurchase: promotion.min_purchase_amount
-            },
-            { status: 400 }
-          )
-        }
-
-        // Calculate discount based on supplier's products subtotal only
-        if (promotion.discount_type === 'percentage') {
-          serverPromotionDiscount = (supplierSubtotal * promotion.discount_value) / 100
-          // Apply max discount cap if set
-          if (promotion.max_discount_amount && serverPromotionDiscount > promotion.max_discount_amount) {
-            serverPromotionDiscount = promotion.max_discount_amount
-          }
-        } else {
-          serverPromotionDiscount = promotion.discount_value
-        }
-
-        // Ensure discount doesn't exceed supplier subtotal
-        serverPromotionDiscount = Math.min(serverPromotionDiscount, supplierSubtotal)
+        serverPromotionDiscount = promo.discount
 
         // SECURITY: Compare client-provided discount with server-calculated discount
         const clientDiscount = parseFloat(orderData.promotionDiscount || '0') || 0

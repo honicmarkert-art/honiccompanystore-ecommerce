@@ -1,3 +1,4 @@
+import { PromoBanner } from '@/components/promo/promo-ads'
 import { isNewProduct } from '@/lib/product-new'
 import type { Metadata } from 'next'
 import { createClient } from '@supabase/supabase-js'
@@ -111,6 +112,7 @@ export default async function ChinaPage() {
           </dl>
         </section>
 
+        <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6"><PromoBanner placement="china" /></div>
         <ChinaCatalogue items={items} days={air ? `${air} days by air` : ''} askLink={askLink} />
         {settings && <FreightCalculator settings={settings} />}
 
