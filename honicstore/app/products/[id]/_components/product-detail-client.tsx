@@ -495,7 +495,7 @@ export function ProductDetailClient({ initialProduct, categorySlug = null, retur
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10 xl:gap-14">
-          <div className="flex min-w-0 flex-col lg:sticky lg:top-24 lg:self-start">
+          <div className="flex min-w-0 flex-col">
             <Gallery images={images} alt={product.name} video={product.video} view360={product.view360} focusImage={selectedVariant?.image} badges={badges} />
             <div className="hidden shrink-0 pt-6 lg:block">{supplierCardDesk}</div>
           </div>
@@ -508,7 +508,7 @@ export function ProductDetailClient({ initialProduct, categorySlug = null, retur
               {product.sku && !/^taobao/i.test(product.sku) && <span className="text-neutral-400">SKU {product.sku}</span>}
             </div>
 
-            <h1 className="mt-2 text-xl font-black leading-tight tracking-tight sm:text-3xl">{product.name}</h1>
+            <h1 className="mt-2 text-lg font-extrabold leading-snug tracking-tight sm:text-xl lg:text-2xl">{product.name}</h1>
 
             <div className="mt-3 hidden flex-wrap items-center gap-x-4 lg:flex gap-y-1 text-sm text-neutral-600 dark:text-neutral-400">
               {(product.reviews || 0) > 0 ? (

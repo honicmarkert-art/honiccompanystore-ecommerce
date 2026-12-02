@@ -40,6 +40,7 @@ import { useToast } from '@/hooks/use-toast'
 import { usePublicCompanyContext } from '@/contexts/public-company-context'
 import { checkProductStock } from '@/utils/stock-validation'
 import { openLens } from '@/components/image-search/lens'
+import { ShopFromList } from '@/components/shop/shop-from-list'
 import { BrandLogo } from '@/components/brand-logo'
 import { readRecentlyViewed, recordView } from '@/lib/recently-viewed'
 
@@ -298,8 +299,7 @@ function Marketplace() {
   const [results, setResults] = useState<ResultsState>(EMPTY_RESULTS)
   const resultsReq = useRef(0)
   const [phIndex, setPhIndex] = useState(0)
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [fileError, setFileError] = useState<string | null>(null)
+  const [listOpen, setListOpen] = useState(false) // "Shop from your list" (upload any document, AI finds the products)
 
   // data
   const [categories, setCategories] = useState<Category[]>([])
@@ -506,20 +506,6 @@ function Marketplace() {
   }
 
   /** "Upload a list": a photo goes to Honic Lens; a .txt/.csv searches its first item */
-  const onSearchFile = async (file: File) => {
-    setFileError(null)
-    if (file.type.startsWith('image/')) { openLens(file); return }
-    if (file.size > 1024 * 1024) { setFileError('That file is too big. Use a short .txt or .csv list.'); return }
-    try {
-      const text = await file.text()
-      const first = text.split(/\r?\n/).map(l => l.split(',')[0].trim()).find(Boolean)
-      if (first) { setQuery(first.slice(0, 100)); runSearch(first.slice(0, 100)) }
-      else setFileError('That file looks empty.')
-    } catch {
-      setFileError('Could not read that file. Use .txt, .csv or a photo.')
-    }
-  }
-
   const openProduct = (p: Product) => {
     pushHistory(p)
     setHistory(readHistory())
@@ -621,7 +607,7 @@ function Marketplace() {
                 <Camera className="h-4 w-4" /> <span className="hidden min-[420px]:inline">Photo search</span>
               </button>
               <span className="mx-1 h-4 w-px bg-neutral-300" />
-              <button type="button" onClick={() => fileInputRef.current?.click()} aria-label="Upload a shopping list" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-orange-50">
+              <button type="button" onClick={() => setListOpen(true)} aria-label="Shop from your list: upload Excel, PDF, Word or a photo" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-orange-50">
                 <FileText className="h-4 w-4" /> <span className="hidden min-[420px]:inline">Upload a list</span>
               </button>
             </div>
@@ -632,7 +618,6 @@ function Marketplace() {
               <Search className="h-4 w-4" /> Find it
             </button>
           </div>
-          {fileError && <p className="mt-2 text-xs text-red-600" role="alert">{fileError}</p>}
         </>
       )}
     </form>
@@ -757,7 +742,6 @@ function Marketplace() {
             ))}
           </div>}
 
-          <input ref={fileInputRef} type="file" accept="image/*,.txt,.csv" hidden onChange={e => { const f = e.target.files?.[0]; if (f) onSearchFile(f); e.target.value = '' }} />
           <div className={isResults ? 'h-2 sm:h-3' : 'h-8 sm:h-12'} />
         </div>
       </header>
@@ -972,6 +956,7 @@ function Marketplace() {
 
       {drawerOpen && <CategoryDrawer brand={brand} mainCats={mainCats} subsOf={subsOf} onClose={() => setDrawerOpen(false)} />}
       {rfqOpen && <RfqModal onClose={() => setRfqOpen(false)} defaultProduct={query} />}
+      <ShopFromList open={listOpen} onClose={() => setListOpen(false)} formatPrice={formatPrice} />
       {helpOpen && <HelpPanel onClose={() => setHelpOpen(false)} />}
     </div>
   )
