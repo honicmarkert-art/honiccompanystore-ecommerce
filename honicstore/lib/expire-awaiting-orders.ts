@@ -26,6 +26,7 @@ export async function expireAwaitingConfirmationOrders(supabase: SupabaseClient)
       updated_at: new Date().toISOString(),
     })
     .eq("status", "pending")
+    .neq("payment_status", "paid") // a paid order waits for the team, however long it takes
     .lt("created_at", cutoff)
     .select("id, order_number, user_id, total_amount, payment_status, shipping_address, billing_address")
 
