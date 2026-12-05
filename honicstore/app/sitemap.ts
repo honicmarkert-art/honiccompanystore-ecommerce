@@ -1,85 +1,79 @@
 import { MetadataRoute } from 'next'
 import { getSupabaseClient } from '@/lib/supabase-server'
+import { getCategoryTree } from '@/lib/home-data'
+import { productPath } from '@/lib/product-url'
 
-// Make sitemap dynamic to avoid memory issues during build
+/**
+ * Every public page Google should know, each at the same address as its canonical tag:
+ * the main pages, the departments that have products, and every visible product
+ * (items ordered from China at /buy-from-china/ID). Private pages are blocked in robots.ts.
+ */
 export const dynamic = 'force-dynamic'
-export const revalidate = 3600 // Revalidate every hour
+export const revalidate = 3600
+
+const PAGES: [string, MetadataRoute.Sitemap[number]['changeFrequency'], number][] = [
+  ['', 'daily', 1],
+  ['/products', 'daily', 0.9],
+  ['/categories', 'daily', 0.9],
+  ['/buy-from-china', 'daily', 0.8],
+  ['/products?sort=popular', 'daily', 0.6],
+  ['/products?sort=newest', 'daily', 0.6],
+  ['/services/stem-kits', 'monthly', 0.6],
+  ['/become-supplier', 'monthly', 0.6],
+  ['/about', 'monthly', 0.6],
+  ['/contact', 'monthly', 0.6],
+  ['/support', 'monthly', 0.5],
+  ['/support/help-center', 'monthly', 0.5],
+  ['/support/shipping-info', 'monthly', 0.5],
+  ['/support/returns-refunds', 'monthly', 0.5],
+  ['/support/order-tracking', 'monthly', 0.4],
+  ['/support/technical-support', 'monthly', 0.4],
+  ['/terms', 'yearly', 0.3],
+  ['/privacy', 'yearly', 0.3],
+  ['/cookies', 'yearly', 0.3],
+]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_WEBSITE_URL || 'https://www.honiccompanystore.com'
-  
-  // Static pages
-  const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/categories`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/products`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    // Removed featured and discover pages as they redirect to /products
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/help`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-  ]
+  const now = new Date()
+  const out: MetadataRoute.Sitemap = PAGES.map(([path, changeFrequency, priority]) => ({ url: `${baseUrl}${path}`, lastModified: now, changeFrequency, priority }))
 
-  // Dynamic product pages - limit to reduce memory usage during build
-  let productPages: MetadataRoute.Sitemap = []
-  
+  // departments with products, at the address /products gives as canonical
   try {
-    const supabase = getSupabaseClient()
-    // Use is_hidden instead of status, and limit to 500 to reduce memory usage
-    const { data: products, error } = await supabase
-      .from('products')
-      .select('id, slug, updated_at')
-      .eq('is_hidden', false)
-      .order('updated_at', { ascending: false })
-      .limit(500) // Reduced from 1000 to 500 to save memory during build
-    
-    if (error) {
-      // Silently fail - don't break build if sitemap generation fails
-      return staticPages
+    for (const main of await getCategoryTree()) {
+      if (main.count > 0) out.push({ url: `${baseUrl}/products?mainCategory=${encodeURIComponent(main.slug)}`, changeFrequency: 'daily', priority: 0.7 })
+      for (const sub of main.children) {
+        if (sub.count > 0) out.push({ url: `${baseUrl}/products?mainCategory=${encodeURIComponent(main.slug)}&subCategory=${encodeURIComponent(sub.slug)}`, changeFrequency: 'daily', priority: 0.6 })
+      }
     }
-    
-    if (products && products.length > 0) {
-      productPages = products.map((product) => ({
-        url: `${baseUrl}/products/${product.slug || product.id}`,
-        lastModified: product.updated_at ? new Date(product.updated_at) : new Date(),
-        changeFrequency: 'weekly' as const,
-        priority: 0.8,
-      }))
-    }
-  } catch (error) {
-    // Silently fail - return only static pages if product fetch fails
-    return staticPages
+  } catch {
+    // the sitemap still lists the pages and products
   }
 
-  return [...staticPages, ...productPages]
-}
+  // every visible product, 1000 at a time
+  try {
+    const db = getSupabaseClient()
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db
+        .from('products')
+        .select('id, name, slug, import_china, updated_at')
+        .or('is_hidden.is.null,is_hidden.eq.false')
+        .order('id')
+        .range(from, from + 999)
+      if (error || !data) break
+      for (const p of data) {
+        out.push({
+          url: `${baseUrl}${productPath({ id: p.id, name: p.name, slug: p.slug, importChina: p.import_china })}`,
+          lastModified: p.updated_at ? new Date(p.updated_at) : now,
+          changeFrequency: 'weekly',
+          priority: 0.8,
+        })
+      }
+      if (data.length < 1000) break
+    }
+  } catch {
+    // pages and departments only
+  }
 
+  return out
+}

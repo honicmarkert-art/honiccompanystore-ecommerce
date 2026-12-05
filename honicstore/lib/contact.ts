@@ -8,6 +8,9 @@ export const STORE_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '25578
 export const whatsappLink = (text?: string) =>
   `https://wa.me/${STORE_WHATSAPP}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 
+/** Registered company that runs Honic Company Store (Meta business verification looks for it on the site). */
+export const LEGAL_NAME = 'Honic Company Limited'
+
 /** Store address (shown in the footer, contact and support pages). */
 export const STORE_ADDRESS = process.env.NEXT_PUBLIC_STORE_ADDRESS || '44 Bibi Titi Road, DIT CEIIT Tower, Dar es Salaam'
 

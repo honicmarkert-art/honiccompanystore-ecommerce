@@ -4,6 +4,7 @@ import { memo, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { readRecentlyViewed, type ViewedProduct } from '@/lib/recently-viewed'
 import { optimizedImg } from '@/lib/image-optimize'
+import { productPath } from '@/lib/product-url'
 
 /** "Recently viewed" row — per visitor (localStorage), shown only when there is history. */
 function RecentlyViewedImpl({ excludeId, formatPrice }: { excludeId: number; formatPrice: (n: number) => string }) {
@@ -24,7 +25,7 @@ function RecentlyViewedImpl({ excludeId, formatPrice }: { excludeId: number; for
         {items.map((p) => (
           <Link
             key={p.id}
-            href={`/products/${p.id}-${encodeURIComponent(p.slug || p.name)}`}
+            href={productPath(p)}
             className="flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-neutral-200 hover:ring-orange-400 dark:bg-neutral-900 dark:ring-neutral-800"
           >
             <div className="relative aspect-square bg-white">

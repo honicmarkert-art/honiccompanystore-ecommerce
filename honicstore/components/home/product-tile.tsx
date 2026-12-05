@@ -3,9 +3,9 @@ import { Star } from 'lucide-react'
 import { Price } from '@/components/price'
 import { optimizedImg } from '@/lib/image-optimize'
 import type { HomeProduct } from '@/lib/home-data'
+import { productPath } from '@/lib/product-url'
 
-export const productHref = (p: { id: number; name: string; slug?: string | null }) =>
-  `/products/${p.id}-${encodeURIComponent(p.slug || p.name)}`
+export const productHref = (p: { id: number; name: string; slug?: string | null }) => productPath(p)
 
 /** Compact product card used on the home page (server-rendered; price follows the chosen currency). */
 export function ProductTile({ p, priority = false }: { p: HomeProduct; priority?: boolean }) {

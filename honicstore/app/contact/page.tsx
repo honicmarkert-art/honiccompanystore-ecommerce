@@ -21,7 +21,7 @@ import {
   CheckCircle,
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
-import { STORE_ADDRESS, STORE_WHATSAPP, phoneLabel, whatsappLink } from '@/lib/contact'
+import { LEGAL_NAME, STORE_ADDRESS, STORE_WHATSAPP, phoneLabel, whatsappLink } from '@/lib/contact'
 import Link from 'next/link'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
@@ -137,7 +137,7 @@ export default function ContactPage() {
     {
       icon: <MapPin className="w-5 h-5" />,
       title: "Address",
-      details: [STORE_ADDRESS, "Tanzania"],
+      details: [LEGAL_NAME, STORE_ADDRESS, "Tanzania"],
       description: "Visit our office"
     },
     {

@@ -8,6 +8,7 @@ import { getProductDetail } from '@/lib/product-detail'
 import { getFreightSettings } from '@/lib/import-freight-server'
 import { whatsappLink } from '@/lib/contact'
 import { ChinaProduct, type RelatedItem } from './china-product'
+import { jsonLdName } from '@/lib/product-jsonld'
 
 /**
  * Buy from China: product page for items imported to order. Its own page and look (not the regular
@@ -64,7 +65,7 @@ export default async function ChinaProductPage({ params }: Props) {
 
   const url = `${site}/buy-from-china/${product.id}`
   const jsonLd = {
-    '@context': 'https://schema.org', '@type': 'Product', name: product.name, url,
+    '@context': 'https://schema.org', '@type': 'Product', name: jsonLdName(product.name), url,
     image: product.image && /^https:\/\//.test(product.image) ? [product.image] : undefined,
     description: product.description?.slice(0, 500) || undefined, sku: product.sku || undefined,
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,

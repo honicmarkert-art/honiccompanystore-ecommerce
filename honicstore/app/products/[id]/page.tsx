@@ -4,7 +4,9 @@ import { notFound, redirect } from 'next/navigation'
 import { ProductDetailErrorBoundary } from '@/components/product-detail-error-boundary'
 import { getProductDetail } from '@/lib/product-detail'
 import { getCategories } from '@/lib/product-search'
+import { jsonLdName, returnPolicy, shippingDetails } from '@/lib/product-jsonld'
 import { ProductDetailClient, ProductDetailFallback } from './_components/product-detail-client'
+import { productPath } from '@/lib/product-url'
 
 /**
  * Product detail page.
@@ -34,7 +36,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     .replace(/\s+/g, ' ')
     .slice(0, 160)
   const image = product.image && /^https?:\/\//.test(product.image) ? product.image : undefined
-  const url = `${siteUrl}/products/${product.id}-${encodeURIComponent(product.name)}`
+  const url = `${siteUrl}${productPath(product)}`
 
             return {
     title: `${product.name} | Honic Company Store`,
@@ -71,7 +73,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.name,
+    name: jsonLdName(product.name),
     image: product.image && /^https?:\/\//.test(product.image) ? [product.image] : undefined,
     description: product.description?.slice(0, 500) || undefined,
     sku: product.sku || undefined,
@@ -82,6 +84,9 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
       priceCurrency: 'TZS',
       price: product.price,
       availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: `${siteUrl}${productPath(product)}`,
+      shippingDetails: shippingDetails(product, siteUrl),
+      hasMerchantReturnPolicy: returnPolicy(siteUrl),
     },
   }
                 

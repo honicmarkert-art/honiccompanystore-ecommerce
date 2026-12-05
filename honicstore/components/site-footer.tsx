@@ -5,7 +5,7 @@ import { Mail, MapPin, MessageCircle, ShieldCheck, Smartphone, Truck } from 'luc
 import { BrandLogo } from '@/components/brand-logo'
 import { NewsletterSignup } from '@/components/newsletter-signup'
 import { usePublicCompanyContext } from '@/contexts/public-company-context'
-import { STORE_ADDRESS, STORE_WHATSAPP, phoneLabel, whatsappLink } from '@/lib/contact'
+import { LEGAL_NAME, STORE_ADDRESS, STORE_WHATSAPP, phoneLabel, whatsappLink } from '@/lib/contact'
 
 /** One footer for the whole store. Only links to pages that exist. */
 const COLUMNS: { title: string; links: [string, string][] }[] = [
@@ -49,8 +49,7 @@ const NETWORKS = [
 
 
 export function SiteFooter() {
-  const { companyName, contactEmail } = usePublicCompanyContext()
-  const name = (companyName || 'Honic Company Limited').trim()
+  const { contactEmail } = usePublicCompanyContext()
   const email = contactEmail || 'contact@honiccompanystore.com'
 
   return (
@@ -117,7 +116,7 @@ export function SiteFooter() {
 
       <div className="border-t border-neutral-100 dark:border-neutral-900">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 text-xs text-neutral-500 sm:px-6 md:flex-row">
-          <p>© {new Date().getFullYear()} {name}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {LEGAL_NAME}. Honic Company Store is run by {LEGAL_NAME}, Dar es Salaam, Tanzania.</p>
           <div className="flex items-center gap-2" aria-label="Accepted payments">
             {NETWORKS.map(([src, label]) => (
               <span key={label} title={label} className="grid h-7 w-11 place-items-center rounded-md bg-white p-1 ring-1 ring-neutral-200">
