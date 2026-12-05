@@ -17,3 +17,10 @@ export function publicSpecs(specs: unknown): Record<string, string> {
       .map(([k, v]) => [k, String(v)]),
   )
 }
+
+/** SKU codes made by importers carry the supplier and its item number (ALIEXPRESS-1005…, SHOP-AE-…, TAOBAO-…): never sent to shoppers. */
+export const publicSku = (sku: unknown): string | null => {
+  const s = typeof sku === 'string' ? sku.trim() : ''
+  if (!s || /^(SHOP-AE|ALIEXPRESS|AE-|TAOBAO|TB-|1688)/i.test(s) || /\d{10,}/.test(s)) return null
+  return s
+}

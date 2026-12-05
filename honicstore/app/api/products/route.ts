@@ -7,7 +7,7 @@ import { createSecureResponse, createErrorResponse } from '@/lib/secure-api'
 import { securityUtils } from '@/lib/secure-config'
 import { logger } from '@/lib/logger'
 import { enhancedRateLimit } from '@/lib/enhanced-rate-limit'
-import { publicSpecs } from '@/lib/public-specs'
+import { publicSku, publicSpecs } from '@/lib/public-specs'
 
 // Rate limit logging helper
 const logRateLimitEvent = (endpoint: string, reason: string | undefined, request: NextRequest) => {
@@ -1504,7 +1504,7 @@ export async function GET(request: NextRequest) {
             id: variant.id,
             price: variant.price,
             image: variant.image,
-            sku: variant.sku,
+            sku: publicSku(variant.sku),
             model: variant.model,
             variantType: variant.variant_type,
             attributes: (() => {
@@ -1543,7 +1543,7 @@ export async function GET(request: NextRequest) {
       description: product.description,
           specifications,
           gallery,
-      sku: product.sku,
+      sku: publicSku(product.sku),
       model: product.model,
       views: product.views,
       video: product.video ? (product.video.startsWith('http') ? product.video : publicClient.storage.from('product-videos').getPublicUrl(product.video).data.publicUrl) : null,

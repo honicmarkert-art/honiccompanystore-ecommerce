@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
-import { publicSpecs } from '@/lib/public-specs'
+import { publicSku, publicSpecs } from '@/lib/public-specs'
 
 export const dynamic = 'force-dynamic'
 
@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
           variants: product.variants || [],
           variantImages: product.variant_images || [],
           variantConfig: product.variant_config || null,
-          sku: product.sku || '',
+          sku: publicSku(product.sku) || '',
           model: product.model || '',
           views: product.views || 0,
           video: product.video || '',

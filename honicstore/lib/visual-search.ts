@@ -1,6 +1,7 @@
 import { isNewProduct } from '@/lib/product-new'
 import { createClient } from '@supabase/supabase-js'
 import { getCachedData, setCachedData } from '@/lib/database-optimization'
+import { publicSku } from '@/lib/public-specs'
 
 /**
  * Photo search ("Honic Lens").
@@ -273,7 +274,7 @@ export function toListItem(row: Record<string, any>, match: MatchLevel) {
     id: v.id,
     name: v.variant_name || v.name || null,
     variant_name: v.variant_name || null,
-    sku: v.sku,
+    sku: publicSku(v.sku),
     price: v.price,
     image: v.image,
     stock_quantity: v.stock_quantity,
@@ -294,7 +295,7 @@ export function toListItem(row: Record<string, any>, match: MatchLevel) {
     category: row.category,
     category_id: row.category_id,
     brand: row.brand,
-    sku: row.sku,
+    sku: publicSku(row.sku),
     model: row.model,
     inStock: row.in_stock,
     in_stock: row.in_stock,

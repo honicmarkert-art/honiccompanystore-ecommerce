@@ -505,7 +505,6 @@ export function ProductDetailClient({ initialProduct, categorySlug = null, retur
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {product.brand && <span className="rounded-full bg-neutral-100 px-2.5 py-1 font-semibold dark:bg-neutral-800">{product.brand}</span>}
               {product.category && <span className="text-neutral-500">{product.category}</span>}
-              {product.sku && !/^taobao/i.test(product.sku) && <span className="text-neutral-400">SKU {product.sku}</span>}
             </div>
 
             <h1 className="mt-2 text-lg font-extrabold leading-snug tracking-tight sm:text-xl lg:text-2xl">{product.name}</h1>

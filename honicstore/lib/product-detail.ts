@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { getCachedData, setCachedData, CACHE_TTL } from '@/lib/database-optimization'
-import { publicSpecs } from '@/lib/public-specs'
+import { publicSku, publicSpecs } from '@/lib/public-specs'
 
 /**
  * Loads one visible product with its variants and shapes it for the product
@@ -61,7 +61,7 @@ function transformProduct(product: any) {
     description: product.description as string | null,
     specifications: parsedSpecifications,
     gallery: (product.gallery || []) as string[],
-    sku: product.sku as string | null,
+    sku: publicSku(product.sku),
     model: product.model as string | null,
     views: product.views as number,
     video: product.video as string | null,
@@ -102,7 +102,7 @@ function transformProduct(product: any) {
         id: variant.id,
         price: variant.price,
         image: variant.image,
-        sku: variant.sku,
+        sku: publicSku(variant.sku),
         model: variant.model,
         variantType: variant.variant_type,
         attributes: cleanAttributes,
