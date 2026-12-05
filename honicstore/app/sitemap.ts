@@ -75,5 +75,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // pages and departments only
   }
 
-  return out
+  // Next.js writes the URLs into the XML as they are: a bare & (…&subCategory=…) breaks the file for Google
+  return out.map((e) => ({ ...e, url: e.url.replace(/&(?!amp;)/g, '&amp;') }))
 }
