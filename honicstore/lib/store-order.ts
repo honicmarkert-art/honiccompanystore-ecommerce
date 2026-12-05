@@ -17,11 +17,30 @@ type Row = {
   product_variants: { id: number; variant_name: string | null; price: number | string | null; stock_quantity: number | null }[] | null
 }
 
-/** Shelf products: Honic's own, shown on the website, not ordered from China. */
-export function shelfQuery(db: SupabaseClient) {
+/** The in-shop order page sells DIY electronic components only: this department and all its subcategories. */
+export const STORE_DEPARTMENT = 'diy-electronic-components'
+
+let tree: { at: number; ids: string[] } | null = null
+/** Ids of STORE_DEPARTMENT and every category under it (cached 10 minutes). */
+export async function storeCategoryIds(db: SupabaseClient): Promise<string[]> {
+  if (tree && Date.now() - tree.at < 10 * 60_000) return tree.ids
+  const { data, error } = await db.from('categories').select('id, slug, parent_id')
+  if (error || !data) throw new Error('categories')
+  const root = data.find((c) => c.slug === STORE_DEPARTMENT)
+  const ids = new Set<string>(root ? [String(root.id)] : [])
+  for (let grew = true; grew;) {
+    grew = false
+    for (const c of data) if (c.parent_id && ids.has(String(c.parent_id)) && !ids.has(String(c.id))) { ids.add(String(c.id)); grew = true }
+  }
+  tree = { at: Date.now(), ids: [...ids] }
+  return tree.ids
+}
+
+/** Shelf products for the in-shop page: Honic's own DIY components (cats = storeCategoryIds), shown on the website, not ordered from China. */
+export function shelfQuery(db: SupabaseClient, cats: string[]) {
   const own = honicSellerIds()
   const q = db.from('products').select('id, name, image, price, stock_quantity, supplier_id, product_variants(id, variant_name, price, stock_quantity)')
-    .not('is_hidden', 'is', true).not('import_china', 'is', true)
+    .not('is_hidden', 'is', true).not('import_china', 'is', true).in('category_id', cats.length ? cats : ['00000000-0000-0000-0000-000000000000'])
   return own.length ? q.or(`supplier_id.is.null,supplier_id.in.(${own.join(',')})`) : q.is('supplier_id', null)
 }
 

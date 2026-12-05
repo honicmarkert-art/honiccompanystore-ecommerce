@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getSupabaseClient } from '@/lib/supabase-server'
 import { enhancedRateLimit } from '@/lib/enhanced-rate-limit'
-import { shelfQuery, storeCode, toStoreProduct } from '@/lib/store-order'
+import { shelfQuery, storeCategoryIds, storeCode, toStoreProduct } from '@/lib/store-order'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   const db = getSupabaseClient()
 
   const ids = [...new Set(b.items.map((i) => i.productId))]
-  const { data, error } = ids.length ? await shelfQuery(db).in('id', ids) : { data: [], error: null }
+  const { data, error } = ids.length ? await shelfQuery(db, await storeCategoryIds(db)).in('id', ids) : { data: [], error: null }
   if (error) return fail('Could not check the products. Try again.', 500)
   const products = new Map((data || []).map((p) => { const s = toStoreProduct(p as never); return [s.id, s] }))
 

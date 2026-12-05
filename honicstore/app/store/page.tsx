@@ -43,7 +43,7 @@ export default function StoreOrderPage() {
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
           <BrandMark className="h-9 w-9 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-black tracking-tight">Order in the shop</p>
+            <p className="truncate text-sm font-black tracking-tight">Order DIY components</p>
             <p className="truncate text-xs text-neutral-500">Agiza ukiwa dukani · Honic Company Store</p>
           </div>
           <Link href="/" className="shrink-0 text-xs font-semibold text-neutral-500 hover:text-orange-600">Website</Link>
@@ -97,7 +97,7 @@ function Shop({ cart, setCart, onSent }: { cart: Line[]; setCart: (f: (c: Line[]
       <div className="mb-4 rounded-2xl bg-orange-50 p-4 text-sm text-orange-900 dark:bg-orange-950/40 dark:text-orange-200">
         <p className="font-bold">How it works · Inavyofanya kazi</p>
         <ol className="mt-1 list-decimal space-y-0.5 pl-5">
-          <li>Add what you want from our shelves.</li>
+          <li>Add the DIY electronic components you need: boards, sensors, modules, parts and tools.</li>
           <li>Send it to the counter. You get a number, like C-14.</li>
           <li>Pay by phone now, or pay at the counter. Collect your items at the counter.</li>
         </ol>
@@ -113,13 +113,13 @@ function Shop({ cart, setCart, onSent }: { cart: Line[]; setCart: (f: (c: Line[]
       })} />
       <label className="relative block">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products · Tafuta bidhaa" aria-label="Search products" type="search"
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search components · Tafuta vifaa" aria-label="Search products" type="search"
           className="w-full rounded-2xl border border-neutral-200 bg-white py-3 pl-10 pr-4 text-base outline-none focus:border-orange-400 dark:border-neutral-800 dark:bg-neutral-900" />
       </label>
 
       {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {!products && !error && <p className="py-16 text-center text-sm text-neutral-500"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Loading products…</p>}
-      {products && !products.length && <p className="py-16 text-center text-sm text-neutral-500">Nothing found. Ask at the counter.</p>}
+      {products && !products.length && <p className="py-16 text-center text-sm text-neutral-500">Nothing found. This page has DIY electronic components only; ask at the counter.</p>}
 
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {products?.map((p) => {

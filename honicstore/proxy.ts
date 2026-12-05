@@ -141,6 +141,8 @@ export function proxy(request: NextRequest) {
   Object.entries(SECURITY_HEADERS).forEach(([key, value]) => {
     response.headers.set(key, value)
   })
+  // the in-shop order page records voice lists: the microphone is allowed there only (this site, never in frames)
+  if (pathname === '/store' || pathname.startsWith('/store/')) response.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(self)')
 
   // Add CSP header
   response.headers.set('Content-Security-Policy', CSP_HEADER)

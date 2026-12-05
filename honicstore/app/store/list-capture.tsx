@@ -114,7 +114,7 @@ export function ListCapture({ onAdd }: { onAdd: (lines: Line[]) => void }) {
   return (
     <div className="mb-4 rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
       <p className="flex items-center gap-2 font-bold"><Sparkles className="h-5 w-5 text-orange-600" /> Have a list? · Una orodha?</p>
-      <p className="mt-0.5 text-sm text-neutral-500">Take a photo of it, send a file, or say what you need. We find the items for you.</p>
+      <p className="mt-0.5 text-sm text-neutral-500">Your project parts list: take a photo of it, send a file, or say what you need. We find the components for you.</p>
       <div className="mt-3 grid grid-cols-3 gap-2">
         <button type="button" disabled={busy || !!recording} onClick={() => photo.current?.click()} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-orange-50 text-xs font-bold text-orange-800 hover:bg-orange-100 disabled:opacity-50 dark:bg-orange-950/40 dark:text-orange-200"><Camera className="h-5 w-5" /> Photo</button>
         <button type="button" disabled={busy || !!recording} onClick={() => file.current?.click()} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-orange-50 text-xs font-bold text-orange-800 hover:bg-orange-100 disabled:opacity-50 dark:bg-orange-950/40 dark:text-orange-200"><FileText className="h-5 w-5" /> File</button>

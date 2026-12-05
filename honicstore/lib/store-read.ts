@@ -5,7 +5,7 @@
  */
 import { getSupabaseClient } from '@/lib/supabase-server'
 import { askJson } from '@/lib/visual-search'
-import { shelfQuery, toStoreProduct, type StoreProduct } from '@/lib/store-order'
+import { shelfQuery, storeCategoryIds, toStoreProduct, type StoreProduct } from '@/lib/store-order'
 
 export const READ_TYPES: Record<string, 'image' | 'pdf' | 'audio' | 'text'> = {
   'image/jpeg': 'image', 'image/png': 'image', 'image/webp': 'image', 'image/heic': 'image', 'image/heif': 'image',
@@ -19,13 +19,14 @@ export type ReadItem = { text: string; quantity: number; product: StoreProduct |
 let cache: { at: number; products: StoreProduct[] } | null = null
 async function shelf(): Promise<StoreProduct[]> {
   if (cache && Date.now() - cache.at < 5 * 60_000) return cache.products
-  const { data, error } = await shelfQuery(getSupabaseClient()).limit(2000)
+  const db = getSupabaseClient()
+  const { data, error } = await shelfQuery(db, await storeCategoryIds(db)).limit(2000)
   if (error) throw new Error('catalog')
   cache = { at: Date.now(), products: (data || []).map((p) => toStoreProduct(p as never)) }
   return cache.products
 }
 
-const PROMPT = (catalog: string) => `You help customers inside Honic Company Store, a shop in Dar es Salaam, Tanzania (electronics components, tools, office and home items).
+const PROMPT = (catalog: string) => `You help customers inside Honic Company Store, a shop in Dar es Salaam, Tanzania. This counter sells DIY electronic components: boards, sensors, modules, parts, kits, tools and accessories for electronics projects.
 The attachment is the customer's shopping list: a photo of a handwritten or printed list, a document, or a voice recording. It may be in Swahili, English or both, with abbreviations and spelling mistakes.
 
 1. List every item the customer wants, in order. Keep each one as the customer wrote or said it, cleaned up (fix obvious spelling only), WITHOUT the quantity in the text. Quantity: the number they asked for (default 1). Ignore prices, totals, greetings and anything that is not an item.
