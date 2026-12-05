@@ -14,7 +14,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: [
         '/api/', '/admin', '/auth/', '/account', '/cart', '/checkout', '/orders',
-        '/supplier/', '/winga/', '/email-preferences', '/newsletter/', '/unauthorized', '/error',
+        '/supplier/', '/winga/', '/store', '/email-preferences', '/newsletter/', '/unauthorized', '/error',
       ],
     },
     sitemap: `${baseUrl}/sitemap.xml`,

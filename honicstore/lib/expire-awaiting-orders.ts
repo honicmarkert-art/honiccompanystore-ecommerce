@@ -31,6 +31,10 @@ export async function expireAwaitingConfirmationOrders(supabase: SupabaseClient)
     .select("id, order_number, user_id, total_amount, payment_status, shipping_address, billing_address")
 
   if (error || !Array.isArray(data)) return 0
-  void sendExpiredOrderEmails(supabase, data as ExpiredOrder[])
+  // orders made inside the shop (QR code) stay on the counter list: the customer is standing there, so no "cancelled" message
+  const ids = data.map((o) => o.id)
+  const { data: inStore } = ids.length ? await supabase.from("store_orders").select("order_id").in("order_id", ids) : { data: [] }
+  const skip = new Set((inStore || []).map((r: { order_id: string }) => r.order_id))
+  void sendExpiredOrderEmails(supabase, (data as ExpiredOrder[]).filter((o) => !skip.has(o.id)))
   return data.length
 }

@@ -13,7 +13,7 @@ import { Home, Plane, Search, ShoppingBag, User } from 'lucide-react'
  */
 
 // Routes that have their own bottom UI or are task-focused flows
-const HIDDEN_PREFIXES = ['/checkout', '/cart', '/auth', '/supplier', '/winga', '/unauthorized', '/error']
+const HIDDEN_PREFIXES = ['/checkout', '/cart', '/store', '/auth', '/supplier', '/winga', '/unauthorized', '/error']
 
 function isHidden(pathname: string) {
   if (HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return true
