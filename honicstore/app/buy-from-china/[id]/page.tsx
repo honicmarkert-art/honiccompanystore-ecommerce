@@ -9,6 +9,7 @@ import { getFreightSettings } from '@/lib/import-freight-server'
 import { whatsappLink } from '@/lib/contact'
 import { ChinaProduct, type RelatedItem } from './china-product'
 import { jsonLdName } from '@/lib/product-jsonld'
+import { publicSpecs } from '@/lib/public-specs'
 
 /**
  * Buy from China: product page for items imported to order. Its own page and look (not the regular
@@ -21,10 +22,6 @@ export const revalidate = 300
 type Props = { params: Promise<{ id: string }> }
 const parseId = (raw: string) => (decodeURIComponent(raw).match(/^\d{1,12}/) || [''])[0]
 const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://honiccompanystore.com').replace(/\/$/, '')
-/** importer bookkeeping (Taobao ids, source, listing language): never sent to the browser */
-const internalKey = (k: string) => /^(taobao|source$|listing$|language$|import_|_)/i.test(k.trim())
-const publicSpecs = (o: Record<string, unknown> | null | undefined) =>
-  Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => !internalKey(k) && v != null && String(v).trim() !== '')) as Record<string, string>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params

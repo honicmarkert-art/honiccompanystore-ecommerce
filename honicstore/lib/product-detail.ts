@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { getCachedData, setCachedData, CACHE_TTL } from '@/lib/database-optimization'
+import { publicSpecs } from '@/lib/public-specs'
 
 /**
  * Loads one visible product with its variants and shapes it for the product
@@ -43,18 +44,8 @@ export async function getProductDetail(productId: string | number): Promise<Prod
 export type ProductDetail = ReturnType<typeof transformProduct>
 
 function transformProduct(product: any) {
-  let parsedSpecifications: Record<string, unknown> = {}
-  if (product.specifications) {
-    if (typeof product.specifications === 'string') {
-      try {
-        parsedSpecifications = JSON.parse(product.specifications)
-      } catch {
-        parsedSpecifications = {}
-      }
-    } else if (typeof product.specifications === 'object' && product.specifications !== null) {
-      parsedSpecifications = product.specifications
-    }
-  }
+  // shoppers never see the importer's notes (supplier links, the yuan price we pay)
+  const parsedSpecifications: Record<string, string> = publicSpecs(product.specifications)
 
   return {
     id: product.id as number,
@@ -126,7 +117,7 @@ function transformProduct(product: any) {
         in_stock: hasStockNumber ? variant.stock_quantity > 0 : true,
         variant_name: variant.variant_name || null,
         originalPrice: variant.original_price != null && Number(variant.original_price) > Number(variant.price) ? Number(variant.original_price) : undefined,
-        specifications: variant.specifications && typeof variant.specifications === 'object' && !Array.isArray(variant.specifications) ? (variant.specifications as Record<string, string>) : {},
+        specifications: publicSpecs(variant.specifications),
       }
     }) || []) as ProductVariantDetail[],
     variantConfig: (() => {

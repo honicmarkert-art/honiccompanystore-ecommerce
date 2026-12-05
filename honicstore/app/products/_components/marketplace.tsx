@@ -902,7 +902,7 @@ function Marketplace() {
           {/* quick filter by category present in the loaded products */}
           <CategoryFilter products={products} active={activeChip} onChange={setActiveChip} />
 
-          <ProductGrid products={shownProducts} formatPrice={formatPrice} onOpen={openProduct} onAdd={addToCart} cart={cartQty} withAds />
+          <ProductGrid products={shownProducts} formatPrice={formatPrice} onOpen={openProduct} onAdd={addToCart} cart={cartQty} withAds more={hasMore} endTile />
 
           {loadingProducts && (
             <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
@@ -1188,18 +1188,52 @@ function CategoryFilter({ products, active, onChange }: { products: Product[]; a
   )
 }
 
-function ProductGrid({ products, formatPrice, onOpen, onAdd, cart, withAds = false }: { products: Product[]; formatPrice: FormatPrice; onOpen: (p: Product) => void; onAdd: AddToCart; cart: CartQty; withAds?: boolean }) {
+/** Columns the grid really has on this screen (2 to 6), read from the browser; 0 until measured. */
+function useGridColumns(ref: React.RefObject<HTMLDivElement | null>) {
+  const [cols, setCols] = useState(0)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const read = () => setCols(getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length)
+    read()
+    const ro = new ResizeObserver(read)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref])
+  return cols
+}
+
+/**
+ * Product grid with no gaps: while more products can be loaded (`more`), only full rows show and the
+ * rest come with the next load; at the end (`endTile`), the empty cells of the last row become one
+ * "browse categories" tile.
+ */
+function ProductGrid({ products, formatPrice, onOpen, onAdd, cart, withAds = false, more = false, endTile = false }: { products: Product[]; formatPrice: FormatPrice; onOpen: (p: Product) => void; onAdd: AddToCart; cart: CartQty; withAds?: boolean; more?: boolean; endTile?: boolean }) {
   // the main feed shows an offer card from Ads & banners ("Inside product lists") after every 12 products
   const ads = usePromoAds('feed')
   const feedAds = withAds ? ads : []
+  const grid = useRef<HTMLDivElement>(null)
+  const cols = useGridColumns(grid)
+  const cells = (n: number) => n + (feedAds.length ? Math.floor(n / 12) : 0)
+  let shown = products.length
+  if (cols > 1 && more && cells(shown) > cols) while (shown > cols && cells(shown) % cols) shown--
+  const gap = cols > 1 && endTile && !more ? (cols - (cells(shown) % cols)) % cols : 0
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-      {products.map((p, i) => (
+    <div ref={grid} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+      {products.slice(0, shown).map((p, i) => (
         <Fragment key={p.id}>
           <ProductCard p={p} formatPrice={formatPrice} onOpen={onOpen} onAdd={onAdd} qty={cart.of(p)} onQty={cart.set} saved={cart.saved(p)} onSave={cart.toggleSave} />
           {feedAds.length > 0 && (i + 1) % 12 === 0 && <FeedAdCard ad={feedAds[((i + 1) / 12 - 1) % feedAds.length]} />}
         </Fragment>
       ))}
+      {gap > 0 && (
+        <Link href="/categories" style={{ gridColumn: `span ${gap} / span ${gap}` }}
+          className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-orange-200 bg-orange-50/60 p-4 text-center hover:border-orange-400 dark:border-orange-900 dark:bg-orange-950/20">
+          <LayoutGrid className="h-7 w-7 text-orange-500" />
+          <span className="text-sm font-bold text-neutral-900 dark:text-white">Looking for something else?</span>
+          <span className="text-xs font-semibold text-orange-600">Browse all categories →</span>
+        </Link>
+      )}
     </div>
   )
 }
@@ -1776,7 +1810,7 @@ function SearchResults({
           })}
         </div>
       ) : shown.length > 0 ? (
-        <ProductGrid products={shown} formatPrice={formatPrice} onOpen={onOpen} onAdd={onAdd} cart={cart} />
+        <ProductGrid products={shown} formatPrice={formatPrice} onOpen={onOpen} onAdd={onAdd} cart={cart} more={state.hasMore} endTile />
       ) : null}
 
       {/* AI search: animated "thinking" panel so the wait feels natural (typed search keeps the quick skeleton) */}

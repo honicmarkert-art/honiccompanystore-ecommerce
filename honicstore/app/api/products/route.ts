@@ -7,6 +7,7 @@ import { createSecureResponse, createErrorResponse } from '@/lib/secure-api'
 import { securityUtils } from '@/lib/secure-config'
 import { logger } from '@/lib/logger'
 import { enhancedRateLimit } from '@/lib/enhanced-rate-limit'
+import { publicSpecs } from '@/lib/public-specs'
 
 // Rate limit logging helper
 const logRateLimitEvent = (endpoint: string, reason: string | undefined, request: NextRequest) => {
@@ -1446,9 +1447,7 @@ export async function GET(request: NextRequest) {
       const originalPrice = typeof product.original_price === 'number' ? product.original_price : Number(product.original_price) || price
       const reviews = typeof product.reviews === 'number' ? product.reviews : Number(product.reviews) || 0
       const rating = typeof product.rating === 'number' ? product.rating : Number(product.rating) || 0
-      const specifications = typeof product.specifications === 'string'
-        ? (() => { try { return JSON.parse(product.specifications) } catch { return {} } })()
-        : (product.specifications || {})
+      const specifications = publicSpecs(product.specifications) // never the importer's notes (supplier links, buying price)
       const gallery = Array.isArray(product.gallery) ? product.gallery : []
       const baseProduct = {
       id: product.id,
