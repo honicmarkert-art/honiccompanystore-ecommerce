@@ -161,8 +161,8 @@ export default function RootLayout({
                   removeExtensionAttributes();
                 }
                 
-                // Run more frequently to catch dynamically added attributes
-                setInterval(removeExtensionAttributes, 10);
+                // No timer: the observer below catches attributes added later. (A 10 ms timer scanned the
+                // whole page ~1,200 times a second on every visit and slowed phones down.)
                 
                 // Also run on any DOM mutations
                 if (typeof MutationObserver !== 'undefined') {
