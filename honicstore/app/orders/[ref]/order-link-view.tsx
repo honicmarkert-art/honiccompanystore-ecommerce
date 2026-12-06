@@ -11,12 +11,12 @@ import { SiteFooter } from '@/components/site-footer'
 import { useAuth } from '@/contexts/auth-context'
 import { useCurrency } from '@/contexts/currency-context'
 import { OrderStatusChip } from '@/components/account/order-status'
-import { InvoiceButton, OrderItemsCard, SaveLinkCard, card, useOrderView, when } from '@/components/orders/order-parts'
+import { InvoiceButton, OrderItemsCard, SaveLinkCard, card, useOrderView, when, type OrderView } from '@/components/orders/order-parts'
 import { whatsappLink } from '@/lib/contact'
 
-export function OrderLinkView({ reference }: { reference: string }) {
+export function OrderLinkView({ reference, initialOrder }: { reference: string; initialOrder?: OrderView | null }) {
   const ref = String(reference || '').replace(/[^A-Za-z0-9]/g, '').toLowerCase()
-  const { order, state, reload } = useOrderView(/^[a-f0-9]{32}$/.test(ref) ? ref : null)
+  const { order, state, reload } = useOrderView(/^[a-f0-9]{32}$/.test(ref) ? ref : null, initialOrder)
   const { isAuthenticated } = useAuth()
   const { formatPrice } = useCurrency()
 

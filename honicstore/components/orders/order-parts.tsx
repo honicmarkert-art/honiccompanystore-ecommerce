@@ -5,7 +5,7 @@
  * order page (/orders/[ref]): loading an order by its reference, item list, totals, invoice button,
  * and the "save your order link" box for guests.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, Copy, Download, Loader2, Store, Truck } from 'lucide-react'
 import { useCurrency } from '@/contexts/currency-context'
@@ -43,9 +43,11 @@ export const when = (iso?: string | null, time = false) => (iso
 export const orderLink = (ref: string) => (typeof window !== 'undefined' ? window.location.origin : '') + `/orders/${ref}`
 
 /** Load (and reload) an order by its private reference. */
-export function useOrderView(ref: string | null) {
-  const [order, setOrder] = useState<OrderView | null>(null)
-  const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>(ref ? 'loading' : 'missing')
+/** `initial`: the order already loaded by the server (the /orders/[ref] page), so no first request is needed. */
+export function useOrderView(ref: string | null, initial?: OrderView | null) {
+  const [order, setOrder] = useState<OrderView | null>(initial ?? null)
+  const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>(initial ? 'ready' : initial === null || !ref ? 'missing' : 'loading')
+  const skipFirst = useRef(initial !== undefined)
 
   const load = useCallback(async () => {
     if (!ref) { setState('missing'); return null }
@@ -62,7 +64,10 @@ export function useOrderView(ref: string | null) {
     }
   }, [ref])
 
-  useEffect(() => { load() }, [load]) // eslint-disable-line react-hooks/set-state-in-effect -- first load; state is set after the request
+  useEffect(() => { // first load; state is set after the request. Skipped when the server already sent the order.
+    if (skipFirst.current) { skipFirst.current = false; return }
+    load()
+  }, [load])
   return { order, state, reload: load }
 }
 
