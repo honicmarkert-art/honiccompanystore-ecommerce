@@ -37,10 +37,13 @@ export type OrderView = {
 }
 
 export const card = 'rounded-2xl bg-white ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-800'
+// Always Tanzania time: the page is also built on the server (UTC), and both must show the same text.
 export const when = (iso?: string | null, time = false) => (iso
-  ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', ...(time ? { hour: '2-digit', minute: '2-digit' } : {}) })
+  ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Dar_es_Salaam', day: 'numeric', month: 'short', year: 'numeric', ...(time ? { hour: '2-digit', minute: '2-digit' } : {}) })
   : '')
-export const orderLink = (ref: string) => (typeof window !== 'undefined' ? window.location.origin : '') + `/orders/${ref}`
+// The shop's public address (the same on the server and in the browser, unlike window.location)
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.honiccompanystore.com').replace(/\/$/, '')
+export const orderLink = (ref: string) => `${SITE}/orders/${ref}`
 
 /** Load (and reload) an order by its private reference. */
 /** `initial`: the order already loaded by the server (the /orders/[ref] page), so no first request is needed. */
