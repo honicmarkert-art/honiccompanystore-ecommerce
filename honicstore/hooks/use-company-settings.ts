@@ -52,6 +52,11 @@ const DEFAULT_COMPANY_SETTINGS = {
 
 const MERGE_KEYS = Object.keys(DEFAULT_COMPANY_SETTINGS) as (keyof typeof DEFAULT_COMPANY_SETTINGS)[]
 
+// One request per page visit, shared by every component that uses the hook. No cache-busting query:
+// the API answers with a 5-minute CDN cache, so most visits are served without running the server.
+let shared: Promise<Record<string, unknown> | null> | null = null
+const loadShared = () => (shared ||= fetch('/api/company/settings').then((r) => (r.ok ? (r.json() as Promise<Record<string, unknown>>) : null)).catch(() => null))
+
 export function useCompanySettings() {
   const [settings, setSettings] = useState(DEFAULT_COMPANY_SETTINGS)
   const [isLoaded, setIsLoaded] = useState(false)
@@ -60,10 +65,8 @@ export function useCompanySettings() {
     let cancelled = false
     const load = async () => {
       try {
-        const res = await fetch(`/api/company/settings?cb=${Date.now()}`)
-        if (!res.ok) return
-        const data = (await res.json()) as Record<string, unknown>
-        if (cancelled) return
+        const data = await loadShared()
+        if (!data || cancelled) return
         setSettings((prev) => {
           const next = { ...prev }
           for (const key of MERGE_KEYS) {
