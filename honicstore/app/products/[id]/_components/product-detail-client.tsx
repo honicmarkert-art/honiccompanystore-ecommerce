@@ -48,8 +48,15 @@ export type ChinaMode = {
   related?: React.ReactNode
 }
 
-export function ProductDetailClient({ initialProduct, categorySlug = null, returnTo: returnToParam, from, china }: { initialProduct: ProductDetail; categorySlug?: string | null; returnTo?: string; from?: string; china?: ChinaMode }) {
+export function ProductDetailClient({ initialProduct, categorySlug = null, china }: { initialProduct: ProductDetail; categorySlug?: string | null; china?: ChinaMode }) {
   const router = useRouter()
+  // ?returnTo= / ?from= are read in the browser after the first paint, so the server page can be cached
+  const [{ returnTo: returnToParam, from }, setQuery] = useState<{ returnTo?: string; from?: string }>({})
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const t = setTimeout(() => setQuery({ returnTo: q.get('returnTo') || undefined, from: q.get('from') || undefined }), 0)
+    return () => clearTimeout(t)
+  }, [])
   const goBack = () => {
     const sameSite = typeof document !== 'undefined' && document.referrer.startsWith(window.location.origin)
     if (sameSite && window.history.length > 1) router.back()

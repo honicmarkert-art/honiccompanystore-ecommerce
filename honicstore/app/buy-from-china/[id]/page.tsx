@@ -18,6 +18,8 @@ import { publicSpecs } from '@/lib/public-specs'
  * Cart and checkout are shared. A product that is not an import item opens its regular page.
  */
 export const revalidate = 300
+// No product is built in advance; each is built on its first visit, then served from the cache
+export function generateStaticParams() { return [] }
 
 type Props = { params: Promise<{ id: string }> }
 const parseId = (raw: string) => (decodeURIComponent(raw).match(/^\d{1,12}/) || [''])[0]

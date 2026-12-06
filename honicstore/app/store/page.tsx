@@ -257,7 +257,12 @@ function SentOrder({ sent, onNew }: { sent: Sent; onNew: () => void }) {
     if (r?.status === 404) { setGone(true); return }
     if (r?.ok) setS(await r.json())
   }, [sent.reference])
-  useEffect(() => { const first = setTimeout(load, 0), t = setInterval(load, 5000); return () => { clearTimeout(first); clearInterval(t) } }, [load])
+  useEffect(() => { // every 10 s while the customer looks at the screen
+    const first = setTimeout(load, 0), t = setInterval(() => { if (document.visibilityState === 'visible') load() }, 10_000)
+    const back = () => { if (document.visibilityState === 'visible') load() }
+    document.addEventListener('visibilitychange', back)
+    return () => { clearTimeout(first); clearInterval(t); document.removeEventListener('visibilitychange', back) }
+  }, [load])
 
   if (gone || (s && (!s.today || s.status === 'removed'))) {
     return (

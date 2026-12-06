@@ -8,7 +8,7 @@ import { productPath } from '@/lib/product-url'
  * the main pages, the departments that have products, and every visible product
  * (items ordered from China at /buy-from-china/ID). Private pages are blocked in robots.ts.
  */
-export const dynamic = 'force-dynamic'
+// cached for an hour (was rebuilt on every crawler visit)
 export const revalidate = 3600
 
 const PAGES: [string, MetadataRoute.Sitemap[number]['changeFrequency'], number][] = [

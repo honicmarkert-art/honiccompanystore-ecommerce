@@ -18,9 +18,11 @@ import { productPath } from '@/lib/product-url'
  */
 
 type Params = { params: Promise<{ id: string }> }
-type PageProps = Params & { searchParams: Promise<Record<string, string | string[] | undefined>> }
-
-const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
+// Built once and kept for 5 minutes (refreshed sooner when the admin saves the product): every view and
+// every search-engine visit no longer runs on the server, which is what used up the hosting CPU allowance.
+export const revalidate = 300
+// No product is built in advance; each is built on its first visit, then served from the cache
+export function generateStaticParams() { return [] }
 
 // /products/2-some-slug → "2"
 const parseId = (raw: string) => (decodeURIComponent(raw).match(/^\d+/) || [''])[0]
@@ -47,10 +49,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   }
 }
 
-export default async function ProductDetailPage({ params, searchParams }: PageProps) {
-  // Query values are read here and passed down: useSearchParams() in the client
-  // would make Next skip server rendering of the whole product section.
-  const [{ id }, query] = await Promise.all([params, searchParams])
+export default async function ProductDetailPage({ params }: Params) {
+  // returnTo / from in the address are read by the browser (ProductDetailClient), so this page can be cached
+  const { id } = await params
   const productId = parseId(id)
   // A missing product is a 404 (not-found.tsx); a database error is NOT, so it goes to the error page instead
   const product = productId ? await getProductDetail(productId) : null
@@ -94,7 +95,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
       <ProductDetailErrorBoundary>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <Suspense fallback={<ProductDetailFallback />}>
-        <ProductDetailClient key={product.id} initialProduct={product} categorySlug={categorySlug} returnTo={first(query.returnTo)} from={first(query.from)} />
+        <ProductDetailClient key={product.id} initialProduct={product} categorySlug={categorySlug} />
       </Suspense>
       </ProductDetailErrorBoundary>
   )
