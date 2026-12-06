@@ -25,7 +25,7 @@ export function safeImageSrc(src?: string | null, fallback = '/placeholder.svg')
   }
 }
 
-/** Product photos in Supabase public storage — never proxy via /_next/image (402/530 on live hosts). */
+/** Product photos in Supabase public storage (resized through /_next/image while the optimizer is on). */
 export function isSupabasePublicImage(src?: string | null): boolean {
   if (!src || typeof src !== 'string') return false
   try {
@@ -40,19 +40,21 @@ export function isSupabasePublicImage(src?: string | null): boolean {
   }
 }
 
-/** Marketplace / catalogue cards: always use this instead of optimizedImg for product.image */
-export function productCardImg(src?: string | null): string {
-  return safeImageSrc(src)
+/** Marketplace / catalogue cards (shown up to ~200 px wide). */
+export function productCardImg(src?: string | null, width = 200): string {
+  return optimizedImg(src, width)
 }
 
-/** Next.js /_next/image must be opt-in: it fails on some hosts (Cloudflare 530, Vercel 402). */
+/**
+ * On by default since the move to Vercel Pro (2026-12-06): each size is made once and cached for a year.
+ * Kill switch: set NEXT_PUBLIC_USE_NEXT_IMAGE_OPTIMIZER=0 and NEXT_IMAGE_OPTIMIZER=0, then redeploy.
+ */
 export function shouldUseNextImageOptimizer(): boolean {
-  return process.env.NEXT_PUBLIC_USE_NEXT_IMAGE_OPTIMIZER === '1'
+  return process.env.NEXT_PUBLIC_USE_NEXT_IMAGE_OPTIMIZER !== '0'
 }
 
 export function canOptimizeImage(src?: string | null): boolean {
   if (!shouldUseNextImageOptimizer()) return false
-  if (isSupabasePublicImage(src)) return false
   if (!src || typeof src !== 'string') return false
   if (/\.svg($|\?)/i.test(src)) return false
   if (src.startsWith('/') && !src.startsWith('//')) return true
@@ -75,7 +77,6 @@ const OPTIMIZER_WIDTHS = [64, 128, 256, 384, 640, 828, 1080, 1440, 1920]
  */
 export function optimizedImg(src: string | null | undefined, width: number, quality: 60 | 75 | 80 | 85 = 75): string {
   const safe = safeImageSrc(src)
-  if (isSupabasePublicImage(safe)) return safe
   if (!canOptimizeImage(safe)) return safe
   const target = width * 2
   const w = OPTIMIZER_WIDTHS.find((x) => x >= target) ?? OPTIMIZER_WIDTHS[OPTIMIZER_WIDTHS.length - 1]

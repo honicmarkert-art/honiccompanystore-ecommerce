@@ -27,11 +27,10 @@ const nextConfig = {
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     // Enable CDN support
     loader: 'default',
-    // Off: Vercel's resizer is billed per transformation and answered 402 "Payment required" once the
-    // monthly allowance ran out, which broke every <Image>. Pictures load straight from storage instead;
-    // uploads are already shrunk to WebP (max 1600 px) by the admin. Turn on again only with a paid allowance
-    // (or set NEXT_PUBLIC_USE_NEXT_IMAGE_OPTIMIZER=1 for the plain <img> helper as well).
-    unoptimized: process.env.NEXT_IMAGE_OPTIMIZER !== '1',
+    // On since the move to Vercel Pro (2026-12-06). It was off while on the free plan, where the resizer
+    // answered 402 once the allowance ran out. Kill switch: NEXT_IMAGE_OPTIMIZER=0 (and
+    // NEXT_PUBLIC_USE_NEXT_IMAGE_OPTIMIZER=0 for the plain <img> helper), then redeploy.
+    unoptimized: process.env.NEXT_IMAGE_OPTIMIZER === '0',
     remotePatterns: [
       ...(process.env.NEXT_PUBLIC_SUPABASE_URL ? [{
         protocol: 'https',

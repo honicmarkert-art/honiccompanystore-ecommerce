@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { optimizedImg } from '@/lib/image-optimize'
 import { whatsappLink } from '@/lib/contact'
 import { MakeOffer } from '@/components/product/make-offer'
 import Link from 'next/link'
@@ -334,7 +335,7 @@ export function ProductDetailClient({ initialProduct, categorySlug = null, china
               <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-2xl bg-white text-lg font-black text-orange-600 ring-2 ring-orange-400/70">
                 {sellerLogo
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={sellerLogo} alt="" className="h-full w-full object-contain p-1" loading="lazy" />
+                  ? <img src={optimizedImg(sellerLogo, 56)} alt="" className="h-full w-full object-contain p-1" loading="lazy" />
                   : (sellerName || 'H').trim().charAt(0).toUpperCase()}
               </span>
               {(supplier.isVerified || isOfficial) && (
@@ -395,7 +396,7 @@ export function ProductDetailClient({ initialProduct, categorySlug = null, china
                 <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-[14px] bg-white text-lg font-black text-orange-600 dark:bg-neutral-900">
                   {sellerLogo
                     // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={sellerLogo} alt="" className="h-full w-full object-contain p-1" loading="lazy" />
+                    ? <img src={optimizedImg(sellerLogo, 56)} alt="" className="h-full w-full object-contain p-1" loading="lazy" />
                     : (sellerName || 'H').trim().charAt(0).toUpperCase()}
                 </span>
                 {(supplier.isVerified || isOfficial) && (
@@ -647,7 +648,7 @@ export function ProductDetailClient({ initialProduct, categorySlug = null, china
                       >
                         {isUsableImage(v.image) && (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={v.image} alt="" className="h-9 w-9 rounded-lg bg-white object-contain" loading="lazy" />
+                          <img src={optimizedImg(v.image, 36)} alt="" className="h-9 w-9 rounded-lg bg-white object-contain" loading="lazy" />
                         )}
                         <span>
                           <span className="block font-semibold">{variantLabel(v, i)}</span>
