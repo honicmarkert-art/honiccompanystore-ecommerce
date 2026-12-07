@@ -44,7 +44,7 @@ export default function StoreOrderPage() {
           <BrandMark className="h-9 w-9 shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-black tracking-tight">Order DIY components</p>
-            <p className="truncate text-xs text-neutral-500">Agiza ukiwa dukani · Honic Company Store</p>
+            <p className="truncate text-xs text-neutral-500">Agiza ukiwa dukani · Honic Market</p>
           </div>
           <Link href="/" className="shrink-0 text-xs font-semibold text-neutral-500 hover:text-orange-600">Website</Link>
         </div>
@@ -78,6 +78,21 @@ function Shop({ cart, setCart, onSent }: { cart: Line[]; setCart: (f: (c: Line[]
   }, [q])
 
   const inCart = (key: string) => cart.find((l) => l.key === key)?.quantity || 0
+  // A part that is not on the website: sent to the counter by name, priced (or removed) there
+  const asking = q.trim().replace(/\s+/g, ' ').slice(0, 120)
+  const askedCount = cart.filter((l) => l.request).length
+  const [askedNow, setAskedNow] = useState<string | null>(null)
+  const ask = () => {
+    if (asking.length < 2) return
+    const key = `ask-${asking.toLowerCase()}`
+    setCart((c) => {
+      const i = c.findIndex((l) => l.key === key)
+      if (i >= 0) return c.map((l, j) => (j === i ? { ...l, quantity: Math.min(50, l.quantity + 1) } : l))
+      if (c.filter((l) => l.request).length >= 20) return c
+      return [...c, { key, productId: 0, optionId: null, name: asking, option: null, price: 0, quantity: 1, stock: 50, image: null, request: true }]
+    })
+    setAskedNow(asking); setQ('')
+  }
   const add = (p: Product, o?: Option) => {
     if (p.options.length && !o) { setChoosing(choosing === p.id ? null : p.id); return }
     const key = `${p.id}-${o?.id ?? 0}`
@@ -117,9 +132,26 @@ function Shop({ cart, setCart, onSent }: { cart: Line[]; setCart: (f: (c: Line[]
           className="w-full rounded-2xl border border-neutral-200 bg-white py-3 pl-10 pr-4 text-base outline-none focus:border-orange-400 dark:border-neutral-800 dark:bg-neutral-900" />
       </label>
 
+      {asking.length >= 2 && (
+        <div className="mt-3 flex items-center gap-3 rounded-2xl border border-dashed border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/30">
+          <p className="min-w-0 flex-1 text-amber-900 dark:text-amber-200">
+            Can&apos;t find <b className="break-words">&ldquo;{asking}&rdquo;</b>? Ask the counter for it. <span className="text-amber-800/80 dark:text-amber-300/80">· Hukipati? Omba kaunta. They check it and give the price.</span>
+          </p>
+          <button type="button" onClick={ask} disabled={askedCount >= 20 && !cart.some((l) => l.key === `ask-${asking.toLowerCase()}`)}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-amber-600 px-3 text-sm font-bold text-white hover:bg-amber-700 disabled:opacity-50">
+            <Plus className="h-4 w-4" /> Ask · Omba
+          </button>
+        </div>
+      )}
+      {askedNow && asking.length < 2 && (
+        <p className="mt-3 rounded-2xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300" role="status">
+          Added &ldquo;{askedNow}&rdquo;: the counter will check it and give the price. · Imeongezwa.
+        </p>
+      )}
+
       {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {!products && !error && <p className="py-16 text-center text-sm text-neutral-500"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Loading products…</p>}
-      {products && !products.length && <p className="py-16 text-center text-sm text-neutral-500">Nothing found. This page has DIY electronic components only; ask at the counter.</p>}
+      {products && !products.length && <p className="py-16 text-center text-sm text-neutral-500">Nothing found on our list. Use &ldquo;Ask · Omba&rdquo; above and the counter will check it.</p>}
 
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {products?.map((p) => {
