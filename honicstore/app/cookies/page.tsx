@@ -9,8 +9,8 @@ import { SiteFooter } from '@/components/site-footer'
  * Update LAST_UPDATED when the list changes.
  */
 export const metadata: Metadata = {
-  title: 'Cookie notice | Honic Company Store',
-  description: 'The cookies and browser storage Honic Company Store uses: only what the website needs to work. No advertising trackers.',
+  title: 'Cookie notice | Honic Market',
+  description: 'The cookies and browser storage Honic Market uses: only what the website needs to work. No advertising trackers.',
   alternates: { canonical: '/cookies' },
 }
 

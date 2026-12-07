@@ -32,16 +32,16 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params
   const product = await getProductDetail(parseId(id)).catch(() => null)
-  if (!product) return { title: 'Product not found | Honic Company Store' }
+  if (!product) return { title: 'Product not found | Honic Market' }
 
-  const description = (product.description || `${product.name} — buy online at Honic Company Store, delivered across Tanzania.`)
+  const description = (product.description || `${product.name} — buy online at Honic Market, delivered across Tanzania.`)
     .replace(/\s+/g, ' ')
     .slice(0, 160)
   const image = product.image && /^https?:\/\//.test(product.image) ? product.image : undefined
   const url = `${siteUrl}${productPath(product)}`
 
             return {
-    title: `${product.name} | Honic Company Store`,
+    title: `${product.name} | Honic Market`,
     description,
     alternates: { canonical: url },
     openGraph: { title: product.name, description, url, type: 'website', images: image ? [{ url: image }] : undefined },

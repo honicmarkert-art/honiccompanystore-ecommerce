@@ -849,7 +849,7 @@ export default function SupplierOrdersPage() {
                   </p>
                   <div className={cn("mt-3 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800")}>
                     <p className={cn("text-sm font-medium text-blue-800 dark:text-blue-300")}>
-                      📦 Please ship this order to Honic Company Store
+                      📦 Please ship this order to Honic Market
                     </p>
                     <p className={cn("text-xs mt-1 text-blue-600 dark:text-blue-400")}>
                       Customer will collect this order from the store.

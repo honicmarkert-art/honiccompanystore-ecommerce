@@ -13,7 +13,7 @@ import { getCategoryTree } from '@/lib/home-data'
 export const revalidate = 300
 
 export const metadata: Metadata = {
-  title: 'All categories | Honic Store',
+  title: 'All categories | Honic Market',
   description: 'Browse sensors, microcontrollers, power, motors, tools, kits and more.',
 }
 

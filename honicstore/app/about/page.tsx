@@ -13,7 +13,7 @@ import { getClientShippingPricing } from '@/lib/shipping-calculator'
  * a mobile app launch, "global reach".) Contact details live in the shared footer.
  */
 export const metadata: Metadata = {
-  title: 'About us | Honic Company Store',
+  title: 'About us | Honic Market',
   description: "Honic is Tanzania's online marketplace: the official Honic store and trusted sellers in one place, with mobile money payments and delivery across the country.",
   alternates: { canonical: '/about' },
 }

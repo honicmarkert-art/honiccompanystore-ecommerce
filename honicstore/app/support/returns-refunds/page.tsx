@@ -12,7 +12,7 @@ import { NON_RETURNABLE, REFUND_BUSINESS_DAYS, RETURN_DAYS, UNPAID_ORDER_EXPIRY_
  * a 30-day window and an in-account return button.)
  */
 export const metadata: Metadata = {
-  title: 'Returns & refunds | Honic Company Store',
+  title: 'Returns & refunds | Honic Market',
   description: `Wrong, damaged or faulty item? Tell us within ${RETURN_DAYS} days and we replace it or refund you to your mobile money number.`,
   alternates: { canonical: '/support/returns-refunds' },
 }

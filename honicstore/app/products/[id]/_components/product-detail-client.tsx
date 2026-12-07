@@ -315,7 +315,7 @@ export function ProductDetailClient({ initialProduct, categorySlug = null, china
   }
 
   // Seller card. Products without a supplier profile are sold by the store itself.
-  const sellerName = supplier ? (supplier.companyName || companyName || 'Honic Company Store') : null
+  const sellerName = supplier ? (supplier.companyName || companyName || 'Honic Market') : null
   const sellerLogo = supplier && isUsableImage(supplier.companyLogo) ? supplier.companyLogo : (supplier && !supplier.companyName && isUsableImage(companyLogo) ? companyLogo : null)
   const isOfficial = !!supplier && !supplier.companyName
   const sellerStats = supplier ? [

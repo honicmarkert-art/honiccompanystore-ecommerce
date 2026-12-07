@@ -24,7 +24,7 @@ const SUPPORT = process.env.SUPPORT_EMAIL || process.env.NEXT_PUBLIC_SUPPORT_EMA
 
 async function getCompanySettings(): Promise<EmailTemplateOptions> {
   return {
-    companyName: process.env.COMPANY_NAME || 'Honic Company Store',
+    companyName: process.env.COMPANY_NAME || 'Honic Market',
     supportEmail: SUPPORT,
     contactEmail: process.env.CONTACT_EMAIL || 'contact@honiccompanystore.com',
     salesEmail: process.env.SALES_EMAIL || 'sales@honiccompanystore.com',

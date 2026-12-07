@@ -5,7 +5,7 @@ import { normalizeReference } from '@/lib/invoice-pdf'
 
 // Private page (the link is the key): never indexed, never shared with other sites via the referrer
 export const metadata: Metadata = {
-  title: 'Your order | Honic Store',
+  title: 'Your order | Honic Market',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 }

@@ -140,7 +140,7 @@ class EmailService {
     const senderName = process.env.SMTP_SENDER_NAME_NOREPLY || 
                        process.env.SMTP_SENDER_NAME_INFO || 
                        process.env.SMTP_SENDER_NAME_SUPPORT || 
-                       'Honic Company Store'
+                       'Honic Market'
 
     // Validate and format "from" address
     let fromAddress: string

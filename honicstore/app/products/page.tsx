@@ -11,7 +11,7 @@ import MarketplacePage from './_components/marketplace'
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || ''
 
-const STORE = 'Honic Company Store'
+const STORE = 'Honic Market'
 const SORT_TITLES: Record<string, string> = { popular: 'Best sellers', newest: 'New arrivals', rating: 'Top rated' }
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {

@@ -191,7 +191,7 @@ const translations: Record<Language, Translations> = {
       estDeliveryValue: '1–3 business days',
       storePickupTitle: 'Store Pickup',
       storePickupDesc:
-        'Pick up your order from our store location Honic Store, 44 Bibi titi road, DIT CEIIT Tower floor 03, Dar es Salaam',
+        'Pick up your order from our shop, Honic Market, 44 Bibi titi road, DIT CEIIT Tower floor 03, Dar es Salaam',
       pickupTimeLabel: 'Pickup Time:',
       pickupTimeValue: 'Monday - Saturday, 9:00 AM - 6:00 PM. Same day or next business day',
       pickupFeeLabel: 'Pickup Fee:',
@@ -507,7 +507,7 @@ const translations: Record<Language, Translations> = {
       estDeliveryValue: 'Siku 1–3 za kazi',
       storePickupTitle: 'Chukua Dukani',
       storePickupDesc:
-        'Chukua agizo lako kutoka Honic Store, 44 Bibi titi road, DIT CEIIT Tower floor 03, Dar es Salaam',
+        'Chukua agizo lako kutoka Honic Market, 44 Bibi titi road, DIT CEIIT Tower floor 03, Dar es Salaam',
       pickupTimeLabel: 'Muda wa kuchukua:',
       pickupTimeValue: 'Jumatatu - Jumamosi, 9:00 AM - 6:00 PM. Siku hiyo hiyo au siku inayofuata ya kazi',
       pickupFeeLabel: 'Ada ya kuchukua:',

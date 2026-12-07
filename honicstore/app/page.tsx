@@ -22,7 +22,7 @@ import { whatsappLink } from '@/lib/contact'
 export const revalidate = 300
 
 export const metadata: Metadata = {
-  title: 'Honic Store | Online shopping in Tanzania',
+  title: 'Honic Market | Online shopping in Tanzania',
   description:
     'Shop electronics, home devices, school items and more from Honic and trusted sellers across Tanzania. Pay with mobile money and track every order.',
   alternates: { canonical: '/' },

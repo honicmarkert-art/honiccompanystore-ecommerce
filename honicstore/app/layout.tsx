@@ -27,11 +27,11 @@ import { Analytics } from '@vercel/analytics/react'
 export const metadata: Metadata = {
   // Resolves relative URLs in page metadata (canonical links, Open Graph images)
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_WEBSITE_URL || 'https://www.honiccompanystore.com'),
-  title: 'Honic Company Store - Online Shopping in Tanzania',
+  title: 'Honic Market - Online Shopping in Tanzania',
   description: 'Shop electronics, home devices, school items and more from Honic and trusted sellers across Tanzania. Pay with mobile money.',
   generator: 'Next.js',
   keywords: 'online shopping, Tanzania, marketplace, electronics, electronic components, home devices, school items, mobile money',
-  authors: [{ name: 'Honic Company Store' }],
+  authors: [{ name: 'Honic Market' }],
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -48,16 +48,16 @@ export const metadata: Metadata = {
   },
   manifest: '/site.webmanifest',
   openGraph: {
-    title: 'Honic Company Store - Online Shopping in Tanzania',
+    title: 'Honic Market - Online Shopping in Tanzania',
     description: 'Shop electronics, home devices, school items and more from Honic and trusted sellers across Tanzania.',
     type: 'website',
     locale: 'en_US',
     url: process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_WEBSITE_URL || 'https://www.honiccompanystore.com',
-    siteName: 'Honic Company Store',
+    siteName: 'Honic Market',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Honic Company Store - Online Shopping in Tanzania',
+    title: 'Honic Market - Online Shopping in Tanzania',
     description: 'Shop from Honic and trusted sellers across Tanzania.',
   },
   robots: {

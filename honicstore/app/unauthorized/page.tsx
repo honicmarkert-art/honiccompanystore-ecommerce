@@ -4,7 +4,7 @@ import { Home, LogIn, ShieldAlert } from 'lucide-react'
 import { StatusScreen, primaryBtn, secondaryBtn } from '@/components/status-screen'
 
 export const dynamic = 'force-static'
-export const metadata: Metadata = { title: 'No access | Honic Store', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: 'No access | Honic Market', robots: { index: false, follow: false } }
 
 export default function UnauthorizedPage() {
   return (

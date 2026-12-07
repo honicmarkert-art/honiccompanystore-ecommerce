@@ -11,8 +11,8 @@ import { STORE_ADDRESS, STORE_WHATSAPP, phoneLabel } from '@/lib/contact'
  * claimed MFA, security audits, data export and ad tracking, and showed today's date as "last updated".)
  */
 export const metadata: Metadata = {
-  title: 'Privacy notice | Honic Company Store',
-  description: 'What personal information Honic Company Store collects, why, who processes it, and your rights under Tanzanian law.',
+  title: 'Privacy notice | Honic Market',
+  description: 'What personal information Honic Market collects, why, who processes it, and your rights under Tanzanian law.',
   alternates: { canonical: '/privacy' },
 }
 
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-xl font-black text-neutral-950 dark:text-white">Who we are</h2>
             <p className="mt-2">
-              Honic Company Store is run by <strong>Honic Company Limited</strong>, {STORE_ADDRESS}, Tanzania. We decide how your personal
+              Honic Market is run by <strong>Honic Company Limited</strong>, {STORE_ADDRESS}, Tanzania. We decide how your personal
               information is used on this website. Questions or requests about your data: <a href={`mailto:${PRIVACY_EMAIL}`} className="font-semibold text-orange-600 hover:underline">{PRIVACY_EMAIL}</a> or WhatsApp {phoneLabel(STORE_WHATSAPP)}.
             </p>
           </section>

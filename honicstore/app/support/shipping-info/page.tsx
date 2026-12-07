@@ -14,7 +14,7 @@ import { DAR_ES_SALAAM_ETA, DAR_ES_SALAAM_TIERS, DAR_ES_SALAAM_WARD_TIER, DELIVE
  * (The old page listed express/international services, insurance and "duty paid" that checkout never offered.)
  */
 export const metadata: Metadata = {
-  title: 'Delivery & shipping | Honic Company Store',
+  title: 'Delivery & shipping | Honic Market',
   description: 'Delivery fees, times and free delivery on Honic: across Tanzania, with free store pickup in Dar es Salaam.',
   alternates: { canonical: '/support/shipping-info' },
 }

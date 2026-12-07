@@ -83,7 +83,7 @@ export function BrandLogo({
   const company = usePublicCompanyContextOptional()
   const companyName = company?.companyName || 'Honic'
   const companyLogo = company?.companyLogo || ''
-  const name = (companyName || 'Honic').replace(/\s+(company\s+)?(limited|ltd|store)\.?$/i, '').trim() || 'Honic'
+  const name = (companyName || 'Honic').replace(/\s+(company\s+)?(limited|ltd|store|market)\.?$/i, '').trim() || 'Honic'
 
   const inner = (
     <span className={`flex shrink-0 items-center gap-2 ${className}`}>
@@ -99,7 +99,7 @@ export function BrandLogo({
           {tagline && (
             <span className="mt-1 flex items-center gap-1 text-[8.5px] font-bold uppercase tracking-[0.32em] text-neutral-500 dark:text-neutral-400">
               <span className="h-[2px] w-3 rounded-full bg-gradient-to-r from-orange-400 to-orange-600" />
-              Store
+              Market
             </span>
           )}
         </span>

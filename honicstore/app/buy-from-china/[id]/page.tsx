@@ -28,7 +28,7 @@ const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://honiccompanystore.com
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const p = await getProductDetail(parseId(id)).catch(() => null)
-  if (!p) return { title: 'Item not found | Honic Company Store' }
+  if (!p) return { title: 'Item not found | Honic Market' }
   return {
     title: `${p.name} | Buy from China | Honic`,
     description: (p.description || `${p.name}: imported to order from China, shipped by air or sea to Tanzania.`).replace(/\s+/g, ' ').slice(0, 160),

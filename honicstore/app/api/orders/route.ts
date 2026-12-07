@@ -781,7 +781,7 @@ export async function POST(request: NextRequest) {
             </div>
 
             <div style="margin-top: 20px; padding: 15px; background: #f3f4f6; border-radius: 0 0 8px 8px; text-align: center; color: #6b7280; font-size: 12px;">
-              <p style="margin: 0;">This is an automated notification from the Honic Store order system.</p>
+              <p style="margin: 0;">This is an automated notification from the Honic Market order system.</p>
               <p style="margin: 5px 0 0 0;">Order ID: ${order.id}</p>
             </div>
           </body>
@@ -819,7 +819,7 @@ ${orderItemsText}
 Total: ${order.total_amount.toLocaleString('en-TZ', { style: 'currency', currency: 'TZS' })}
 
 ---
-This is an automated notification from the Honic Store order system.
+This is an automated notification from the Honic Market order system.
 Order ID: ${order.id}
         `.trim()
 

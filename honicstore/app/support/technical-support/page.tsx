@@ -11,7 +11,7 @@ import { whatsappLink } from '@/lib/contact'
  * that did nothing.)
  */
 export const metadata: Metadata = {
-  title: 'Technical help | Honic Company Store',
+  title: 'Technical help | Honic Market',
   description: 'Quick fixes for common website problems, and how to reach the Honic team.',
   alternates: { canonical: '/support/technical-support' },
 }

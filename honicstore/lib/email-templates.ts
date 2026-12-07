@@ -25,7 +25,7 @@ export function getBaseEmailTemplate(
   options: EmailTemplateOptions = {}
 ): string {
   const {
-    companyName = 'Honic Company Store',
+    companyName = 'Honic Market',
     companyLogo = '',
     primaryColor = '#f59e0b',
     supportEmail = process.env.SUPPORT_EMAIL || 'support@honiccompanystore.com',
@@ -777,7 +777,7 @@ export function getWelcomeUserTemplate(user: {
   name: string
   accountUrl: string
 }, options: EmailTemplateOptions = {}): { html: string; text: string } {
-  const store = options.companyName || 'Honic Company Store'
+  const store = options.companyName || 'Honic Market'
   const support = options.supportEmail || process.env.SUPPORT_EMAIL || 'support@honiccompanystore.com'
   const siteUrl = siteRoot(user.accountUrl)
   const first = firstName(user.name)
@@ -831,7 +831,7 @@ export function getWelcomeSupplierTemplate(supplier: {
   dashboardUrl: string
   commissionRate: string
 }, options: EmailTemplateOptions = {}): { html: string; text: string } {
-  const store = options.companyName || 'Honic Company Store'
+  const store = options.companyName || 'Honic Market'
   const support = options.supportEmail || process.env.SUPPORT_EMAIL || 'support@honiccompanystore.com'
   const siteUrl = siteRoot(supplier.dashboardUrl)
   const first = firstName(supplier.name)

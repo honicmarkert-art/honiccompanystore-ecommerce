@@ -18,7 +18,7 @@ import { ChinaCatalogue, type ChinaItem } from './china-catalogue'
 export const revalidate = 300
 
 export const metadata: Metadata = {
-  title: 'Buy from China | Honic Company Store',
+  title: 'Buy from China | Honic Market',
   description: 'Electronics and parts Honic imports to order from China, shipped to Tanzania by air or sea. Pay in TSh with mobile money.',
   alternates: { canonical: '/buy-from-china' },
 }

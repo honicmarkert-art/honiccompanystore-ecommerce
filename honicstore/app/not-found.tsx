@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Home, PackageSearch, Search } from 'lucide-react'
 import { StatusScreen, primaryBtn, secondaryBtn } from '@/components/status-screen'
 
-export const metadata: Metadata = { title: 'Page not found | Honic Store', robots: { index: false, follow: true } }
+export const metadata: Metadata = { title: 'Page not found | Honic Market', robots: { index: false, follow: true } }
 
 /** Site-wide 404: search, popular places, help. */
 export default function NotFound() {

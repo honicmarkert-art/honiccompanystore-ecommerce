@@ -138,7 +138,7 @@ export async function buildInvoicePdf(o: InvoiceOrder): Promise<Uint8Array> {
   const cancelled = o.status === 'cancelled'
   pdf.setTitle(`${paid ? 'Invoice' : 'Order summary'} ${o.orderNumber}`)
   pdf.setAuthor(COMPANY_NAME)
-  pdf.setCreator('Honic Store')
+  pdf.setCreator('Honic Market')
   pdf.setCreationDate(new Date())
 
   const font = await pdf.embedFont(StandardFonts.Helvetica)
