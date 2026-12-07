@@ -11,9 +11,11 @@ import { logger } from '@/lib/logger'
 // Default TTL values (in milliseconds) - AliExpress-style optimized cache hit rates
 // Multi-layer caching: CDN (Cloudflare) > Server Cache (Redis/In-Memory) > Browser Cache
 export const CACHE_TTL = {
-  PRODUCTS: 15 * 60 * 1000, // 15 minutes - server cache
+  // Kept short: each Vercel server has its own memory, and a page refresh from the admin only clears one of
+  // them, so a long TTL showed old prices / stock for up to 30 minutes. Pages and the CDN do the heavy caching.
+  PRODUCTS: 60 * 1000, // 1 minute
   POPULAR_PRODUCTS: 60 * 60 * 1000, // 1 hour - popular products cache (no DB hit, served from CDN)
-  PRODUCT_DETAIL: 30 * 60 * 1000, // 30 minutes for product details (longer TTL)
+  PRODUCT_DETAIL: 30 * 1000, // 30 seconds
   CATEGORIES: 60 * 60 * 1000, // 60 minutes (increased from 30)
   ADVERTISEMENTS: 10 * 60 * 1000, // 10 minutes
   SETTINGS: 60 * 60 * 1000, // 1 hour
