@@ -1472,7 +1472,7 @@ function CheckoutPageContent() {
             <Link href="/cart" aria-label={t("checkout.backToCart")} className="grid h-9 w-9 place-items-center rounded-full text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950">
               <ArrowLeft className="h-5 w-5" />
           </Link>
-            <BrandLogo size="md" href="/products" textClassName="hidden min-[380px]:flex" />
+            <><span className="min-[380px]:hidden"><BrandLogo stacked href="/products" /></span><span className="hidden min-[380px]:block"><BrandLogo size="md" href="/products" /></span></>
           </div>
           <div className="flex items-center gap-2 text-sm sm:gap-3">
             <span className="hidden items-center gap-1.5 rounded-lg border border-neutral-200 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 sm:flex">

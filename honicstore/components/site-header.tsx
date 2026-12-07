@@ -183,12 +183,12 @@ function SiteHeaderImpl({ companyName, cartCount: cartCountProp, wishlistCount =
               <button onClick={goBack} className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 lg:hidden" aria-label="Go back">
                 <ArrowLeft className="h-5 w-5" />
               </button>
-              <span className="hidden sm:block"><BrandLogo size="md" textClassName="hidden xl:flex" /></span>
+              <span className="hidden sm:block xl:hidden"><BrandLogo stacked /></span><span className="hidden xl:block"><BrandLogo size="md" /></span>
             </>
           ) : (
-            <BrandLogo size="md" showText={false} className="sm:hidden" />
+            <span className="sm:hidden"><BrandLogo stacked /></span>
           )}
-          {!returnTo && <span className="hidden sm:block"><BrandLogo size="md" textClassName="hidden xl:flex" /></span>}
+          {!returnTo && <><span className="hidden sm:block xl:hidden"><BrandLogo stacked /></span><span className="hidden xl:block"><BrandLogo size="md" /></span></>}
 
           {/* The two shops (desktop) */}
           <nav aria-label="Shops" className="hidden shrink-0 items-center gap-1 lg:flex">

@@ -34,6 +34,7 @@ export function BrandLogo({
   href = '/',
   className = '',
   textClassName = '',
+  stacked = false,
 }: {
   size?: Size
   showText?: boolean
@@ -42,6 +43,8 @@ export function BrandLogo({
   className?: string
   /** e.g. 'hidden sm:block' to hide the wordmark on small screens */
   textClassName?: string
+  /** small screens: the mark with a small "Honic" under it (no room for the name beside it) */
+  stacked?: boolean
 }) {
   // Optional: the logo is also shown in the sign-in window, which sits outside the company providers
   const company = usePublicCompanyContextOptional()
@@ -49,7 +52,17 @@ export function BrandLogo({
   const companyLogo = company?.companyLogo || ''
   const name = (companyName || 'Honic').replace(/\s+(company\s+)?(limited|ltd|store|market)\.?$/i, '').trim() || 'Honic'
 
-  const inner = (
+  const inner = stacked ? (
+    <span className={`flex shrink-0 flex-col items-center ${className}`}>
+      {isRealLogo(companyLogo) ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={companyLogo} alt="" className="h-7 w-7 rounded-lg object-contain" />
+      ) : (
+        <BrandMark className="h-7 w-7" />
+      )}
+      <span className="mt-0.5 text-[11px] font-extrabold leading-none tracking-[-0.01em] text-neutral-900 antialiased dark:text-white">{name}</span>
+    </span>
+  ) : (
     <span className={`flex shrink-0 items-center gap-2 ${className}`}>
       {isRealLogo(companyLogo) ? (
         // eslint-disable-next-line @next/next/no-img-element

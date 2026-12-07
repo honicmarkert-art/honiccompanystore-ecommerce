@@ -564,7 +564,7 @@ function Marketplace() {
 
   const scrollCats = (dir: 1 | -1) => catListRef.current?.scrollBy({ top: dir * 120, behavior: 'smooth' })
 
-  const logo = <BrandLogo size="md" textClassName="hidden min-[380px]:flex" />
+  const logo = <><span className="min-[380px]:hidden"><BrandLogo stacked /></span><span className="hidden min-[380px]:block"><BrandLogo size="md" /></span></>
 
   const searchForm = (compact: boolean) => (
     <form

@@ -295,7 +295,7 @@ function CartPageContent() {
           <Link href="/products" aria-label="Back to the Marketplace" className="grid h-9 w-9 place-items-center rounded-full text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950">
             <ArrowLeft className="h-5 w-5" />
             </Link>
-          <BrandLogo size="md" href="/products" textClassName="hidden min-[380px]:flex" />
+          <><span className="min-[380px]:hidden"><BrandLogo stacked href="/products" /></span><span className="hidden min-[380px]:block"><BrandLogo size="md" href="/products" /></span></>
               </div>
         <div className="flex items-center gap-2">
           {!user && (
