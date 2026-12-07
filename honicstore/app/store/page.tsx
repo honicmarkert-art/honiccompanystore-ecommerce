@@ -303,7 +303,7 @@ function SentOrder({ sent, onNew }: { sent: Sent; onNew: () => void }) {
       )}
       {s?.status === 'waiting' && (
         <div className="mt-3 rounded-2xl bg-white p-4 text-sm dark:bg-neutral-900">
-          <p className="font-bold">{s.requests.length ? 'Pay at the counter · Lipa kaunta' : 'Or pay at the counter · Au lipa kaunta'}</p>
+          <p className="font-bold">{s.requests.length ? 'Pay at the counter · Lipa keshi' : 'Or pay at the counter · Au lipa keshi'}</p>
           <p className="mt-1 text-neutral-600 dark:text-neutral-400">Go to the counter and say <b>{sent.code}</b>. Pay with cash, mobile money or bank.</p>
         </div>
       )}
