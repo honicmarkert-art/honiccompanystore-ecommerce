@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { CheckCircle2, Loader2, Minus, Plus, Search, ShoppingBag, Smartphone, Store, X } from 'lucide-react'
+import { CheckCircle2, Loader2, Minus, Plus, Search, ShoppingBag, Smartphone, Store, Trash2, X } from 'lucide-react'
 import { ListCapture, type Line } from './list-capture' // Line.request: asked for but not on the website (no price), for the counter
 import { BrandMark } from '@/components/brand-logo'
 import { productCardImg } from '@/lib/image-optimize'
@@ -192,6 +192,7 @@ function Review({ cart, setCart, total, onBack, onSent }: { cart: Line[]; setCar
   const [error, setError] = useState<string | null>(null)
   const id = useRef<string | null>(null) // kept while retrying, so the same order is never sent twice
 
+  const remove = (key: string) => setCart((c) => c.filter((l) => l.key !== key))
   const change = (key: string, by: number) => setCart((c) => c.flatMap((l) => (l.key !== key ? [l] : l.quantity + by <= 0 ? [] : [{ ...l, quantity: Math.min(l.request ? 50 : l.stock, l.quantity + by) }])))
   const asked = cart.filter((l) => l.request)
   useEffect(() => { id.current = null }, [cart])
@@ -222,6 +223,10 @@ function Review({ cart, setCart, total, onBack, onSent }: { cart: Line[]; setCar
               <p className="line-clamp-2 text-sm font-semibold">{l.name}</p>
               {l.option && <p className="text-xs text-neutral-500">{l.option}</p>}
               {l.request ? <p className="text-xs font-semibold text-amber-700">Not on our list: the counter checks it and gives the price</p> : <p className="text-sm font-bold">{tsh(l.price * l.quantity)}</p>}
+              <button type="button" onClick={() => remove(l.key)} aria-label={`Remove ${l.name}`}
+                className="mt-1 inline-flex min-h-8 items-center gap-1 rounded-lg px-1 -ml-1 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
+                <Trash2 className="h-3.5 w-3.5" /> Remove · Ondoa
+              </button>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <button type="button" onClick={() => change(l.key, -1)} aria-label={`One less ${l.name}`} className="grid h-10 w-10 place-items-center rounded-xl border border-neutral-200 dark:border-neutral-700">{l.quantity === 1 ? <X className="h-4 w-4" /> : <Minus className="h-4 w-4" />}</button>
