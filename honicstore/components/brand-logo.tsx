@@ -58,7 +58,8 @@ export function BrandLogo({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={companyLogo} alt="" className="h-7 w-7 rounded-lg object-contain" />
       ) : (
-        <BrandMark className="h-7 w-7" />
+        // the H sits left in the picture (arrow on the right): nudge it over the middle of the name
+        <BrandMark className="h-7 w-7 translate-x-[3px]" />
       )}
       <span className="mt-0.5 text-[11px] font-extrabold italic leading-none tracking-[-0.01em] text-neutral-900 antialiased dark:text-white">{name}</span>
     </span>
