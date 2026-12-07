@@ -59,9 +59,9 @@ export function BrandLogo({
       )}
       {showText && (
         <span className={`flex flex-col leading-none ${textClassName}`}>
-          <Wordmark name={name} className={`${WORD[size]} font-black tracking-[-0.04em] text-neutral-950 dark:text-white`} />
+          <Wordmark name={name} className={`${WORD[size]} font-extrabold leading-[0.95] tracking-[-0.01em] text-neutral-900 antialiased dark:text-white`} />
           {tagline && (
-            <span className={`mt-0.5 ${TAG[size]} font-normal tracking-[-0.01em] text-neutral-700 dark:text-neutral-300`}>Market</span>
+            <span className={`${TAG[size]} font-normal leading-none tracking-[-0.005em] antialiased text-neutral-700 dark:text-neutral-300`}>Market</span>
           )}
         </span>
       )}
