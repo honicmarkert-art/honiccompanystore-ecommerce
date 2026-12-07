@@ -60,7 +60,7 @@ export function BrandLogo({
       ) : (
         <BrandMark className="h-7 w-7" />
       )}
-      <span className="mt-0.5 text-[11px] font-extrabold leading-none tracking-[-0.01em] text-neutral-900 antialiased dark:text-white">{name}</span>
+      <span className="mt-0.5 text-[11px] font-extrabold italic leading-none tracking-[-0.01em] text-neutral-900 antialiased dark:text-white">{name}</span>
     </span>
   ) : (
     <span className={`flex shrink-0 items-center gap-2 ${className}`}>
@@ -72,7 +72,7 @@ export function BrandLogo({
       )}
       {showText && (
         <span className={`flex flex-col leading-none ${textClassName}`}>
-          <Wordmark name={name} className={`${WORD[size]} font-extrabold leading-[0.95] tracking-[-0.01em] text-neutral-900 antialiased dark:text-white`} />
+          <Wordmark name={name} className={`${WORD[size]} font-extrabold italic leading-[0.95] tracking-[-0.01em] text-neutral-900 antialiased dark:text-white`} />
           {tagline && (
             <span className={`${TAG[size]} font-normal leading-none tracking-[-0.005em] antialiased text-neutral-700 dark:text-neutral-300`}>Market</span>
           )}
