@@ -38,7 +38,7 @@ const CSP_HEADER = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https: http:",
   "font-src 'self' https://fonts.gstatic.com",
-  `connect-src 'self' https://*.supabase.co https://api.snippe.sh https://snippe.me wss://*.supabase.co https://va.vercel-scripts.com`,
+  `connect-src 'self' https://*.ingest.us.sentry.io https://*.supabase.co https://api.snippe.sh https://snippe.me wss://*.supabase.co https://va.vercel-scripts.com`,
   "media-src 'self' data: blob: https: http:",
   // Product videos / 360° views are embedded from these (without this, frames fall back to 'self' and are blocked)
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://challenges.cloudflare.com",
