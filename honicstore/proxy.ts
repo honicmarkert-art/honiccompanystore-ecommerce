@@ -160,7 +160,8 @@ export function proxy(request: NextRequest) {
     
     // Block suspicious user agents
     const userAgent = request.headers.get('user-agent') || ''
-    if (userAgent.includes('bot') && !userAgent.includes('googlebot')) {
+    // the health check is for uptime monitors (UptimeRobot's name contains "bot") and shows nothing private
+    if (userAgent.includes('bot') && !userAgent.includes('googlebot') && pathname !== '/api/internal/health') {
       return new NextResponse('Forbidden', { status: 403 })
     }
   }
