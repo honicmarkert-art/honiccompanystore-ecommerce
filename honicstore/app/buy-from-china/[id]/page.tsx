@@ -22,7 +22,9 @@ export const revalidate = 300
 export function generateStaticParams() { return [] }
 
 type Props = { params: Promise<{ id: string }> }
-const parseId = (raw: string) => (decodeURIComponent(raw).match(/^\d{1,12}/) || [''])[0]
+// a broken link (e.g. a lone %) must show "not found", not crash the page
+const safeDecode = (raw: string) => { try { return decodeURIComponent(raw) } catch { return raw } }
+const parseId = (raw: string) => (safeDecode(raw).match(/^\d{1,12}/) || [''])[0]
 const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://honiccompanystore.com').replace(/\/$/, '')
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

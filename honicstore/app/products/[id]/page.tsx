@@ -25,7 +25,9 @@ export const revalidate = 300
 export function generateStaticParams() { return [] }
 
 // /products/2-some-slug → "2"
-const parseId = (raw: string) => (decodeURIComponent(raw).match(/^\d+/) || [''])[0]
+// a broken link (e.g. a lone %) must show "not found", not crash the page
+const safeDecode = (raw: string) => { try { return decodeURIComponent(raw) } catch { return raw } }
+const parseId = (raw: string) => (safeDecode(raw).match(/^\d+/) || [''])[0]
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://www.honiccompanystore.com'
 

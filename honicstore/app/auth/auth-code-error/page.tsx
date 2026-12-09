@@ -13,7 +13,7 @@ function AuthCodeErrorInner() {
     <AuthShell
       icon={<StatusIcon tone="red"><XCircle className="h-7 w-7" /></StatusIcon>}
       title="We couldn’t sign you in"
-      subtitle={detail ? decodeURIComponent(detail.replace(/\+/g, ' ')) : 'The sign-in link expired or was already used.'}
+      subtitle={detail ? (() => { try { return decodeURIComponent(detail.replace(/\+/g, ' ')) } catch { return detail } })() : 'The sign-in link expired or was already used.'}
     >
       <div className="space-y-3">
         <Link href="/auth/login" className={authButton}>Try signing in again</Link>

@@ -45,7 +45,7 @@ function CallbackInner() {
       const err = hash.get('error_description') || hash.get('error') || q.get('error_description') || q.get('error')
 
       if (err) {
-        setState({ kind: 'error', text: decodeURIComponent(err.replace(/\+/g, ' ')) })
+        setState({ kind: 'error', text: (() => { try { return decodeURIComponent(err.replace(/\+/g, ' ')) } catch { return err } })() })
         return
       }
 

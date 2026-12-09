@@ -23,15 +23,23 @@ export async function getProductDetail(productId: string | number): Promise<Prod
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
   )
 
-  const { data: product, error } = await publicClient
-    .from('products')
-    .select(`
+  const load = () =>
+    publicClient
+      .from('products')
+      .select(`
       *,
       product_variants (*)
     `)
-    .eq('id', id)
-    .eq('is_hidden', false)
-    .maybeSingle()
+      .eq('id', id)
+      .eq('is_hidden', false)
+      .maybeSingle()
+
+  let { data: product, error } = await load()
+  // one retry: a short Supabase network hiccup should not show the shopper an error page
+  if (error) {
+    await new Promise((r) => setTimeout(r, 700))
+    ;({ data: product, error } = await load())
+  }
 
   if (error) throw new Error(`Product ${id} could not be loaded: ${error.message}`)
   if (!product) return null
