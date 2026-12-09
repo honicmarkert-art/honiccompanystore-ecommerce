@@ -2,11 +2,11 @@
 
 /** Last-resort screen when the whole page shell (layout) crashes. Reports the error and offers a reload. */
 import { useEffect } from 'react'
-import * as Sentry from '@sentry/nextjs'
+import { reportError } from '@/lib/error-report'
 
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
-    Sentry.captureException(error)
+    void reportError(error, { tags: { source: 'global_error' } })
   }, [error])
 
   return (

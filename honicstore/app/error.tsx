@@ -2,7 +2,7 @@
 
 /** Shown when a page crashes. Logs the error, offers "try again" and home. Self-contained (no header). */
 import { useEffect } from 'react'
-import * as Sentry from '@sentry/nextjs'
+import { reportError } from '@/lib/error-report'
 import Link from 'next/link'
 import { AlertTriangle, Home, MessageCircle, RefreshCw } from 'lucide-react'
 import { logError } from '@/lib/error-handler'
@@ -12,7 +12,7 @@ import { StatusScreen, primaryBtn, secondaryBtn } from '@/components/status-scre
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     logError(error, { action: 'error_boundary', metadata: { digest: error.digest, stack: error.stack, name: error.name } })
-    Sentry.captureException(error)
+    void reportError(error, { tags: { source: 'error_boundary' } })
   }, [error])
 
   return (
