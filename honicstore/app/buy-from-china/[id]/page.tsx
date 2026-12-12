@@ -8,7 +8,7 @@ import { getProductDetail } from '@/lib/product-detail'
 import { getFreightSettings } from '@/lib/import-freight-server'
 import { whatsappLink } from '@/lib/contact'
 import { ChinaProduct, type RelatedItem } from './china-product'
-import { jsonLdName } from '@/lib/product-jsonld'
+import { chinaArrival, jsonLdName, returnPolicy } from '@/lib/product-jsonld'
 import { publicSpecs } from '@/lib/public-specs'
 
 /**
@@ -65,13 +65,21 @@ export default async function ChinaProductPage({ params }: Props) {
     .slice(0, 24)
 
   const url = `${site}/buy-from-china/${product.id}`
+  const arrival = chinaArrival(settings)
+  // ordered from the supplier after the customer pays: BackOrder with the date it should arrive (PreOrder is only
+  // for unreleased products). No delivery price: it is only known after weighing, so none is given to Google.
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Product', name: jsonLdName(product.name), url,
     image: product.image && /^https:\/\//.test(product.image) ? [product.image] : undefined,
     description: product.description?.slice(0, 500) || undefined, sku: product.sku || undefined,
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
     aggregateRating: product.rating && product.reviews ? { '@type': 'AggregateRating', ratingValue: product.rating, reviewCount: product.reviews } : undefined,
-    offers: { '@type': 'Offer', priceCurrency: 'TZS', price: product.price, url, availability: 'https://schema.org/PreOrder' },
+    offers: {
+      '@type': 'Offer', priceCurrency: 'TZS', price: product.price, url,
+      availability: product.inStock ? 'https://schema.org/BackOrder' : 'https://schema.org/OutOfStock',
+      availabilityStarts: product.inStock ? arrival?.iso : undefined,
+      hasMerchantReturnPolicy: returnPolicy(site),
+    },
   }
 
   // same layout as the regular product page (header, gallery, buy box, tabs, sticky bar), in China mode
@@ -83,6 +91,7 @@ export default async function ChinaProductPage({ params }: Props) {
           product={product}
           size={{ weightKg: size?.weight_kg ?? null, lengthCm: size?.length_cm ?? null, widthCm: size?.width_cm ?? null, heightCm: size?.height_cm ?? null }}
           settings={settings}
+          arrival={product.inStock ? arrival?.label : undefined}
           related={related}
           askLink={whatsappLink(`Hello Honic, about this China item: ${product.name} ${url} — what is the shipping price to Tanzania?`)}
         />

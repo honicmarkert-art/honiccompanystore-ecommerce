@@ -2,6 +2,7 @@
  * Parts of the product structured data (schema.org) that Google reads for merchant listings.
  * Built from the same numbers the shop uses: lib/policies.ts and the delivery fee calculator.
  */
+import type { FreightSettings } from '@/lib/import-freight'
 import { RETURN_DAYS } from '@/lib/policies'
 import { calculateShippingFee } from '@/lib/shipping-pricing'
 import { DAR_ES_SALAAM_TIERS, DAR_ES_SALAAM_WARD_TIER, DELIVERY_ZONES, UNKNOWN_REGION_ZONE, type ShippingSize } from '@/lib/shipping-pricing-config'
@@ -22,6 +23,19 @@ export const returnPolicy = (site: string) => ({
   returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
   merchantReturnLink: `${site}/support/returns-refunds`,
 })
+
+/**
+ * Buy from China: the day an item ordered now should be in Dar es Salaam by air (the longest time in the
+ * shipping settings). The page shows this date and Google gets the same one (both must match).
+ */
+export function chinaArrival(settings: FreightSettings | null, now = Date.now()) {
+  if (!settings) return null
+  const day = new Date(now + 3 * 3600_000 + settings.air.daysMax * 86_400_000) // Tanzania is UTC+3
+  return {
+    iso: `${day.toISOString().slice(0, 10)}T00:00+03:00`,
+    label: day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+  }
+}
 
 /** Delivery anywhere in Tanzania: the fee, or the most this product can have, as checkout would charge it. */
 export function shippingDetails(p: { price: number; freeDelivery?: boolean | null; shippingSize?: string | null }, site: string) {
